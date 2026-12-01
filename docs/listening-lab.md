@@ -2,6 +2,18 @@
 
 精听页包含综合路线的全部 48 篇设备朗读材料、24 段真人录音，以及 24 段拥有四种声线的 AI 合成材料，覆盖 Pre-A1、A1、A2、B1、B2 和 C1。课程使用稳定句子编号；独立录音按短句或短段练习，可调整语速、听写核对，再进行跟读自评。这里没有新增等级认证，也不自动评价发音。
 
+## 精听助手
+
+在「练习 → 精听与跟读」展开「精听助手」。六组材料使用原有 24 段真人录音，共 25 个可独立回放的句子。点击一句就会播放原声，也可从该句开始连听。字幕可以显示中英文、仅英文或全部隐藏。
+
+自己的英文音频可配合 UTF-8 编码的 SRT、WebVTT 文件使用。英文和中文分行写在同一段时间码下。没有字幕的短录音（最多 30 秒、8 MB）可用站内 Whisper 在本机生成带时间码的英文片段，切句位置由识别结果决定。音频和整篇字幕仅在打开的页面中使用，刷新后需重新选择。
+
+只有点击「翻译这句」，网站才将所选的英文句子发给 MyMemory。匿名接口每天提供 5,000 字符的免费额度，单句上限为 500 字节。额度不足时可以手动填写中文。[MyMemory 使用额度](https://mymemory.translated.net/doc/usagelimits.php)
+
+也可以在独立的 [Colab 笔记本](https://colab.research.google.com/github/SKTT1Bert/us-life-english-simulator/blob/main/tools/bilingual-captions.ipynb) 中，用自己的 Gemini 免费层项目对最长 5 分钟的音频生成双语 VTT，再和原音频一起载入网站。该步骤使用 Google 的音频理解接口生成时间码，需听原声校对。项目密钥从 Colab Secrets 读取。[Gemini 音频说明](https://ai.google.dev/gemini-api/docs/audio) · [免费层价格和数据使用](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite)
+
+选择「加入个人表达和复习」后可编辑英文与中文。确认时，表达和首次复习日期一起写入原有进度，沿用已有导出、导入和加密同步。已保存的句子可直接复习，重听不会改动原有练习次数或复习日期。
+
 ## 学习流程
 
 1. 选择阶段与材料，先听全文，理解话题。

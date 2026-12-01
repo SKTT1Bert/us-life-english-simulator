@@ -136,7 +136,51 @@
 
       <section id="view-pathway" class="view" aria-label="零基础到 C1 学习路线"></section>
       <section id="view-diagnostic" class="view" aria-label="学习起点诊断"></section>
-      <section id="view-listening" class="view" aria-label="精听与跟读"></section>
+      <section id="view-listening" class="view" aria-label="精听与跟读">
+        <details id="intensiveAssistant" class="intensive-assistant">
+          <summary><strong>精听助手</strong><span>听原声，逐句看双语字幕</span></summary>
+          <div class="intensive-body">
+            <div class="intensive-settings">
+              <label>听力材料<select id="intensiveMaterial" class="select"></select></label>
+              <label>字幕<select id="intensiveCaptions" class="select">
+                <option value="both">中英双语</option><option value="english">只看英文</option><option value="hidden">先不看字幕</option>
+              </select></label>
+              <label>语速<select id="intensiveRate" class="select">
+                <option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option>
+              </select></label>
+            </div>
+            <details id="intensiveFiles" class="intensive-files">
+              <summary>使用自己的音频</summary>
+              <label>英文音频<input type="file" id="intensiveAudioFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm"></label>
+              <label>字幕文件（可选）<input type="file" id="intensiveSubtitleFile" accept=".vtt,.srt,text/vtt,application/x-subrip"></label>
+              <p class="practice-note">已有 SRT 或 VTT 字幕时，每个时间段放一条英文，下一行可加中文。没有字幕时，可在本机为 30 秒、8 MB 以内的短录音生成英文字幕。</p>
+              <p class="practice-note">更长的片段可用自己的 Gemini 免费层项目<a href="https://colab.research.google.com/github/SKTT1Bert/us-life-english-simulator/blob/main/tools/bilingual-captions.ipynb" target="_blank" rel="noreferrer">在 Colab 制作双语字幕</a>（最长 5 分钟，音频会发送给 Google）。</p>
+              <button id="intensiveLoad" type="button" class="small-btn">载入材料</button>
+              <button id="intensiveCancel" type="button" class="small-btn" hidden>取消载入</button>
+              <p id="intensiveImportStatus" role="status"></p>
+            </details>
+            <div class="intensive-transport">
+              <p id="intensivePosition"></p>
+              <div class="inline-actions">
+                <button id="intensiveReplay" class="primary-btn" type="button">重听这一句</button>
+                <button id="intensiveSequence" class="small-btn" type="button">从这里连听</button>
+                <button id="intensiveStop" class="small-btn" type="button" disabled>停止播放</button>
+              </div>
+              <p id="intensivePlaybackStatus" role="status"></p>
+            </div>
+            <ol id="intensiveCues" class="intensive-cues" aria-label="选择并播放一句"></ol>
+            <p id="intensiveCredit" class="practice-note"></p>
+            <div class="intensive-actions">
+              <button id="intensiveSave" class="primary-btn" type="button">加入个人表达和复习</button>
+              <button id="intensiveReview" class="small-btn" type="button" hidden>复习这句</button>
+              <button id="intensiveTranslate" class="small-btn" type="button" hidden aria-describedby="intensiveCloudNote">翻译这句</button>
+            </div>
+            <p id="intensiveCloudNote" class="practice-note" hidden>点击“翻译这句”会把当前这句英文发送给 MyMemory 获取中文。免费额度用完后仍可手动填写。</p>
+            <p id="intensiveStatus" role="status"></p>
+          </div>
+        </details>
+        <div id="listeningPractice"></div>
+      </section>
       <section id="view-workshop" class="view" aria-label="口语与写作工坊"></section>
       <section id="view-report" class="view" aria-label="学习报告"><div id="learningCoachReport"></div></section>
 
@@ -560,6 +604,8 @@
   <script src="skillWorkshop.js"></script>
   <script src="learningDiagnostic.js"></script>
   <script src="listeningLab.js"></script>
+  <script src="listeningCaptions.js"></script>
+  <script src="intensiveListening.js"></script>
   <script src="learningStudioProgress.js"></script>
   <script src="learningCoach.js"></script>
   <script src="pathwayProgress.js"></script>

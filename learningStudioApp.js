@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  let coach, diagnostic, listening;
+  let coach, diagnostic, listening, assistant;
   const progress = () => progressPayload();
   function commit(action) {
     const next = root.LearningStudioProgress.apply(state.learningStudio, action, STUDIO_CATALOG);
@@ -23,7 +23,7 @@
     else if (action.type === 'report') setView('report');
     else if (action.type === 'workshop') setView('workshop');
   }
-  root.refreshLearningStudio = () => { coach?.refresh(); diagnostic?.refresh(); listening?.refresh(); root.SkillWorkshop?.refresh(); };
+  root.refreshLearningStudio = () => { coach?.refresh(); diagnostic?.refresh(); listening?.refresh(); assistant?.refresh(); root.SkillWorkshop?.refresh(); };
   root.resetLearningStudioSession = () => { coach?.resetSession(); diagnostic?.resetSession(); listening?.resetSession(); root.SkillWorkshop?.resetSession(); };
   root.dailyEnglishStudioReady = (root.dailyEnglishAppReady || Promise.resolve()).then(() => {
     coach = root.LearningCoach.mount({
@@ -38,7 +38,12 @@
         if (level?.lessons[0]) root.openPathwayLesson(levelId, level.lessons[0].id);
       }
     });
-    listening = root.ListeningLab.mount(document.getElementById('view-listening'), { catalog: PATHWAY_CATALOG, getProgress: () => state.learningStudio, commit });
+    listening = root.ListeningLab.mount(document.getElementById('listeningPractice'), { catalog: PATHWAY_CATALOG, getProgress: () => state.learningStudio, commit });
+    assistant = root.IntensiveListening.mount(document.getElementById('intensiveAssistant'), {
+      clips: root.HUMAN_AUDIO, level: state.learningStudio.preferences.levelId,
+      findExpression: (phrase, id) => state.customExpressions.find(item => item.id === id) || CustomExpressions.findDuplicate(state.customExpressions, phrase),
+      edit: openExpressionEditor, review: startRecall
+    });
     root.SkillWorkshop.mount(document.getElementById('view-workshop'), {
       catalog: SKILL_CATALOG, pathway: PATHWAY_CATALOG, level: () => state.learningStudio.preferences.levelId,
       progress: () => state.skillWorkshop,

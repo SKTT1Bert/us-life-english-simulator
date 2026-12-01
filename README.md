@@ -17,6 +17,8 @@
 
 Version 1.2 | 2026-10-01 | HUDK 4054 Individual Assignment #2
 
+> **Intensive listening assistant:** Open 练习 → 精听与跟读 → 精听助手 to replay original recordings with bilingual captions and save a sentence for review. Bring your own audio and SRT/VTT subtitles, or transcribe a short clip on your device. [Listening guide and optional free translation](docs/listening-lab.md)
+
 > **Unified course voices:** The four AI voices now also read integrated courses, root/affix examples, phonics whole words, expression examples and scene dialogue. A global voice setting defaults to the soft American female voice and preserves prior choices. Course synthesis runs locally after an on-demand download of about 110 MB; the 24 pre-generated passages still play without that model. Users can explicitly choose device speech. Playback cancellation, bounded audio caching and long-text chunking keep drafts and existing learning IDs intact. No learning schema or encrypted-sync migration is required. See [voice behavior and resources](AI-AUDIO-CREDITS.md).
 
 > **AI voice choices (2026-10-26):** 24 original practice passages now have four clearly labeled AI voices (96 audio files): soft American female, clear American female, American male and British female. Listening and speaking feedback share the same material IDs across voice choices, preserving drafts, history and encrypted sync. Playback loads audio on demand without a generation-model download. Voice preference stays on each device. See [sources, licensing and limitations](AI-AUDIO-CREDITS.md).

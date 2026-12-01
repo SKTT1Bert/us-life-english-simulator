@@ -37,6 +37,8 @@ jobs:
         run: node tests/foundation-study-browser.cjs
       - name: Daily plans, diagnostic routing, sentence listening and learning reports
         run: node tests/learning-studio-browser.cjs
+      - name: Bilingual listening, original audio replay and review preservation
+        run: node tests/intensive-listening-browser.cjs
       - name: Real human audio, local grammar and speech engines
         run: node tests/skill-runtime-browser.cjs
       - name: Speaking, writing, revisions and alternate assessments
