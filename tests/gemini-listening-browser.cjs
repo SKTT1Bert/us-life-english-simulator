@@ -89,8 +89,13 @@ const candidate = { candidates: [{ finishReason: 'STOP', content: { parts: [{ te
       await page.locator('#intensiveAudioFile').setInputFiles(recording);
       if (mode === 'personal') {
         const settings = page.locator('#intensiveGeminiSettings');
-        if (!await settings.evaluate(el => el.open)) await settings.locator('> summary').click();
-        await page.locator('#intensiveGeminiAccess').selectOption('personal');
+        if (!live) {
+          await page.waitForFunction(() => document.querySelector('#intensiveGeminiAccess').value === 'personal'
+            && document.querySelector('#intensiveGeminiSettings').open);
+        } else {
+          await settings.evaluate(el => { el.open = true; });
+          await page.locator('#intensiveGeminiAccess').selectOption('personal');
+        }
         await page.locator('#intensiveGeminiKey').fill(key);
       }
       assert.equal(posts, 0, 'choosing audio never uploads it');

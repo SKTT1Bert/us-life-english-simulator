@@ -195,7 +195,10 @@
       } catch (error) {
         if (!signal.aborted) {
           importStatus.textContent = error instanceof TypeError ? '字幕工具未能加载，请刷新页面后重试。' : error.message || '载入失败，请重新选择文件。';
-          if (useGemini && !personal && error.code === 'unavailable') el('GeminiSettings').open = true;
+          if (useGemini && !personal && error.code === 'unavailable') {
+            el('GeminiAccess').value = 'personal'; showAccess();
+            el('GeminiSettings').open = true;
+          }
         }
       } finally {
         if (!adopted) URL.revokeObjectURL(url);
@@ -234,26 +237,28 @@
     el('Sequence').addEventListener('click', () => play(selected, true));
     el('Stop').addEventListener('click', stop);
     el('Load').addEventListener('click', () => loadFiles());
+    const siteNote = el('GeminiNote')?.textContent;
+    function showAccess() {
+      const personal = el('GeminiAccess').value === 'personal';
+      el('PersonalKey').hidden = !personal;
+      el('GeminiNote').textContent = personal
+        ? '点击生成后，本机会把所选录音直接发送给 Google Gemini。每段最长 5 分钟、最多 20 MB。Google 可能使用免费层的内容改进产品。' : siteNote;
+      if (!personal) el('GeminiKey').value = '';
+    }
     if (el('GeminiTools')) {
       el('GeminiTools').hidden = false;
       el('Gemini').addEventListener('click', () => loadFiles(true));
-      const siteNote = el('GeminiNote').textContent;
-      function showAccess() {
-        cancelLoad(); importStatus.textContent = '';
-        const personal = el('GeminiAccess').value === 'personal';
-        el('PersonalKey').hidden = !personal;
-        el('GeminiNote').textContent = personal
-          ? '点击生成后，本机会把所选录音直接发送给 Google Gemini。每段最长 5 分钟、最多 20 MB。Google 可能使用免费层的内容改进产品。' : siteNote;
-        if (!personal) el('GeminiKey').value = '';
-      }
-      el('GeminiAccess').addEventListener('change', showAccess);
+      let userChose = false;
+      el('GeminiAccess').addEventListener('change', () => {
+        userChose = true; cancelLoad(); importStatus.textContent = ''; showAccess();
+      });
       let checked = false;
       el('Files').addEventListener('toggle', async () => {
         if (!el('Files').open || checked) return;
         checked = true;
         try {
           const gemini = await import('./geminiCaptions.mjs');
-          if (await gemini.sharedAvailable() || loadRequest || el('GeminiAccess').value !== 'site') return;
+          if (await gemini.sharedAvailable() || loadRequest || userChose) return;
           el('GeminiAccess').value = 'personal';
           showAccess();
           el('GeminiSettings').open = true;
