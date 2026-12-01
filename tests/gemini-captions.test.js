@@ -36,7 +36,7 @@ test('accepts actual bilingual timed sentences and rejects malformed, overlappin
     [{ promptFeedback: { blockReason: 'SAFETY' } }, 'blocked'], [{candidates:[{finishReason:'STOP'}]}, 'invalid']]) {
     await assert.rejects(googleCaptions(wav, 'fixture', undefined, () => Response.json(payload)), { code });
   }
-  for (const [status,code] of [[403,'key'],[429,'quota'],[503,'network']]) {
+  for (const [status,code] of [[302,'network'],[403,'key'],[429,'quota'],[503,'network']]) {
     await assert.rejects(googleCaptions(wav, 'fixture', undefined, () => new Response(null,{status})), { code });
   }
 });
@@ -53,6 +53,7 @@ test('relay checks origin, configuration and WAV before contacting Google, enfor
     calls++;
     assert.equal(target, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent');
     assert.equal(init.headers['x-goog-api-key'], 'dedicated-test-key');
+    assert.equal(init.redirect, 'manual');
     const body = JSON.parse(init.body);
     assert.deepEqual(Object.keys(body).sort(), ['contents','generationConfig']);
     assert.deepEqual(Buffer.from(body.contents[0].parts[1].inlineData.data,'base64'), Buffer.from(wav));
