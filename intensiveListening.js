@@ -59,7 +59,8 @@
       const credit = el('Credit'), clip = cue().clip;
       credit.replaceChildren();
       if (!clip) {
-        credit.textContent = material.automatic ? '英文字幕由本机转写，可在保存句子时校对。' : '音频与字幕来自你选择的文件。';
+        credit.textContent = material.origin === 'gemini' ? '双语字幕和时间码由 Google Gemini 生成。保存句子时可校对原文和译文。'
+          : material.origin === 'whisper' ? '英文字幕由本机转写，可在保存句子时校对。' : '音频与字幕来自你选择的文件。';
         return;
       }
       function link(label, url) {
@@ -129,20 +130,30 @@
       list.scrollTop = 0;
       select(0);
     }
+    function setLoading(active) {
+      el('Cancel').hidden = !active; el('Load').disabled = active;
+      if (el('Gemini')) el('Gemini').disabled = active;
+    }
     function cancelLoad() {
       if (!loadRequest) return;
       loadRequest.abort(); loadRequest = null;
-      el('Cancel').hidden = true; el('Load').disabled = false;
+      setLoading(false);
       importStatus.textContent = '已取消载入。';
     }
-    async function loadFiles() {
+    async function loadFiles(useGemini = false) {
       cancelLoad();
-      const file = el('AudioFile').files[0], subtitles = el('SubtitleFile').files[0];
+      const file = el('AudioFile').files[0], subtitles = !useGemini && el('SubtitleFile').files[0];
       if (!file) { importStatus.textContent = '请先选择英文音频。'; return; }
+      const personal = useGemini && el('GeminiAccess')?.value === 'personal';
+      const key = personal ? el('GeminiKey').value.trim() : '';
+      if (personal && !key) {
+        importStatus.textContent = '请先填写这个项目的 Gemini API 密钥。';
+        el('GeminiSettings').open = true; el('GeminiKey').focus(); return;
+      }
       if (subtitles?.size > captions.MAX_SUBTITLE_BYTES) { importStatus.textContent = '请选择 1 MB 以内的字幕文件。'; return; }
       const request = new AbortController(), { signal } = request;
       loadRequest = request;
-      el('Cancel').hidden = false; el('Load').disabled = true;
+      setLoading(true);
       importStatus.textContent = '正在读取音频…';
       const url = URL.createObjectURL(file);
       let adopted = false;
@@ -150,7 +161,14 @@
         const duration = await audioDuration(url, signal);
         signal.throwIfAborted();
         let cues;
-        if (subtitles) {
+        if (useGemini) {
+          importStatus.textContent = '正在准备这段录音…';
+          const gemini = await import('./geminiCaptions.mjs');
+          signal.throwIfAborted();
+          cues = await gemini.generate(file, duration, { key, signal, onUpload() {
+            importStatus.textContent = '正在请 Gemini 听写英文、翻译中文并标记每句的时间…';
+          } });
+        } else if (subtitles) {
           cues = captions.parse(await subtitles.text());
           if (Number.isFinite(duration) && cues.some(item => item.start >= duration || item.end > duration + 0.25)) {
             throw Error('字幕超出了音频时长，请检查是否选对了文件。');
@@ -165,7 +183,8 @@
         stop();
         if (imported) URL.revokeObjectURL(imported.url);
         const title = file.name.replace(/\.[^.]+$/, '') || '我的音频';
-        imported = { id: 'local', title, url, automatic: !subtitles, cues: cues.map(item => ({ ...item, src: url })) };
+        const origin = useGemini ? 'gemini' : subtitles ? 'subtitles' : 'whisper';
+        imported = { id: 'local', title, url, origin, cues: cues.map(item => ({ ...item, src: url })) };
         let option = materialSelect.querySelector('[value="local"]');
         if (!option) { option = new Option('', 'local'); materialSelect.add(option); }
         option.textContent = `我的音频 · ${title}`;
@@ -174,11 +193,17 @@
         status.textContent = `已载入 ${cues.length} 条字幕。`;
         importStatus.textContent = '';
       } catch (error) {
-        if (!signal.aborted) importStatus.textContent = error.message || '载入失败，请重新选择文件。';
+        if (!signal.aborted) {
+          importStatus.textContent = error instanceof TypeError ? '字幕工具未能加载，请刷新页面后重试。' : error.message || '载入失败，请重新选择文件。';
+          if (useGemini && !personal && error.code === 'unavailable') {
+            el('GeminiAccess').value = 'personal'; showAccess();
+            el('GeminiSettings').open = true;
+          }
+        }
       } finally {
         if (!adopted) URL.revokeObjectURL(url);
         if (loadRequest === request) {
-          loadRequest = null; el('Cancel').hidden = true; el('Load').disabled = false;
+          loadRequest = null; setLoading(false);
         }
       }
     }
@@ -211,7 +236,36 @@
     el('Replay').addEventListener('click', () => play(selected, false));
     el('Sequence').addEventListener('click', () => play(selected, true));
     el('Stop').addEventListener('click', stop);
-    el('Load').addEventListener('click', loadFiles);
+    el('Load').addEventListener('click', () => loadFiles());
+    const siteNote = el('GeminiNote')?.textContent;
+    function showAccess() {
+      const personal = el('GeminiAccess').value === 'personal';
+      el('PersonalKey').hidden = !personal;
+      el('GeminiNote').textContent = personal
+        ? '点击生成后，本机会把所选录音直接发送给 Google Gemini。每段最长 5 分钟、最多 20 MB。Google 可能使用免费层的内容改进产品。' : siteNote;
+      if (!personal) el('GeminiKey').value = '';
+    }
+    if (el('GeminiTools')) {
+      el('GeminiTools').hidden = false;
+      el('Gemini').addEventListener('click', () => loadFiles(true));
+      let userChose = false;
+      el('GeminiAccess').addEventListener('change', () => {
+        userChose = true; cancelLoad(); importStatus.textContent = ''; showAccess();
+      });
+      let checked = false;
+      el('Files').addEventListener('toggle', async () => {
+        if (!el('Files').open || checked) return;
+        checked = true;
+        try {
+          const gemini = await import('./geminiCaptions.mjs');
+          if (await gemini.sharedAvailable() || loadRequest || userChose) return;
+          el('GeminiAccess').value = 'personal';
+          showAccess();
+          el('GeminiSettings').open = true;
+        } catch { /* File import and local transcription also work without the online module. */ }
+      });
+      root.addEventListener('pagehide', () => { el('GeminiKey').value = ''; });
+    }
     el('Cancel').addEventListener('click', cancelLoad);
     for (const field of ['AudioFile', 'SubtitleFile']) el(field).addEventListener('change', () => { cancelLoad(); importStatus.textContent = ''; });
     el('Translate').addEventListener('click', translate);
@@ -219,8 +273,8 @@
       stop();
       const item = cue(), clip = item.clip;
       const source = clip ? `精听 · ${clip.title} · 原句 ${clip.sentenceAuthor} (${clip.textLicense}) · ${clip.sourceUrl}`
-        : `个人音频 · ${clock(item.start)}${material.automatic ? ' · 本机转写' : ''}${item.translated ? ' · MyMemory 译文' : ''}`;
-      options.edit({ phrase: item.en, meaning_cn: item.zh, source }, item.translated ? 'model-assisted' : 'user', saved => {
+        : `个人音频 · ${clock(item.start)}${material.origin === 'whisper' ? ' · 本机转写' : material.origin === 'gemini' ? ' · Gemini 双语字幕' : ''}${item.translated ? ' · MyMemory 译文' : ''}`;
+      options.edit({ phrase: item.en, meaning_cn: item.zh, source }, item.translated || material.origin === 'gemini' ? 'model-assisted' : 'user', saved => {
         item.savedId = saved.id;
         refreshActions();
         status.textContent = '已保存到个人表达，并加入待复习列表。';

@@ -152,10 +152,21 @@
             <details id="intensiveFiles" class="intensive-files">
               <summary>使用自己的音频</summary>
               <label>英文音频<input type="file" id="intensiveAudioFile" accept="audio/*,.mp3,.wav,.m4a,.ogg,.webm"></label>
+              <div id="intensiveGeminiTools" hidden>
+                <p class="practice-note" id="intensiveGeminiNote">选择一段 5 分钟以内、最多 20 MB 的录音。点击生成后，Daily English 字幕服务会把这段声音发送给 Google Gemini。Google 可能使用免费层的内容改进产品。</p>
+                <button id="intensiveGemini" type="button" class="primary-btn" aria-describedby="intensiveGeminiNote">用 Gemini 生成双语字幕</button>
+                <details id="intensiveGeminiSettings">
+                  <summary>Gemini 项目设置</summary>
+                  <label>使用哪个项目<select id="intensiveGeminiAccess" class="select"><option value="site">站点提供的项目</option><option value="personal">我自己的 Gemini 项目</option></select></label>
+                  <div id="intensivePersonalKey" hidden>
+                    <label>Gemini API 密钥<input id="intensiveGeminiKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+                    <p class="practice-note">密钥仅在本页临时使用，音频会从本机直接发给 Google。要使用免费额度，请选择未开通结算的项目。<a href="https://aistudio.google.com/api-keys" target="_blank" rel="noreferrer">在 Google AI Studio 管理密钥</a></p>
+                  </div>
+                </details>
+              </div>
               <label>字幕文件（可选）<input type="file" id="intensiveSubtitleFile" accept=".vtt,.srt,text/vtt,application/x-subrip"></label>
-              <p class="practice-note">已有 SRT 或 VTT 字幕时，每个时间段放一条英文，下一行可加中文。没有字幕时，可在本机为 30 秒、8 MB 以内的短录音生成英文字幕。</p>
-              <p class="practice-note">更长的片段可用自己的 Gemini 免费层项目<a href="https://colab.research.google.com/github/SKTT1Bert/us-life-english-simulator/blob/main/tools/bilingual-captions.ipynb" target="_blank" rel="noreferrer">在 Colab 制作双语字幕</a>（最长 5 分钟，音频会发送给 Google）。</p>
-              <button id="intensiveLoad" type="button" class="small-btn">载入材料</button>
+              <p class="practice-note">已有 SRT 或 VTT 文件可以直接载入。只选音频时，也可以在本机为 30 秒、8 MB 以内的录音生成英文字幕。</p>
+              <button id="intensiveLoad" type="button" class="small-btn">在本机载入</button>
               <button id="intensiveCancel" type="button" class="small-btn" hidden>取消载入</button>
               <p id="intensiveImportStatus" role="status"></p>
             </details>

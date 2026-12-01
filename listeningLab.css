@@ -10,6 +10,8 @@
 .intensive-settings select, .intensive-files input { width: 100%; max-width: 100%; min-width: 0; }
 .intensive-files { border-block: 1px solid var(--border); padding: .7rem 0; }
 .intensive-files summary { cursor: pointer; font-weight: 650; }
+#intensiveGeminiSettings { margin-block: .8rem 1rem; }
+#intensiveGeminiSettings summary { color: var(--muted); font-size: .9rem; }
 .intensive-files label, .intensive-files p { margin-block: .85rem; }
 .intensive-transport { background: var(--soft); border-radius: 15px; padding: 1rem; }
 .intensive-body p { line-height: 1.6; overflow-wrap: anywhere; margin-block: 0; }
