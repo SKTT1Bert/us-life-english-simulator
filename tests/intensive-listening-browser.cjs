@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { startApp, navigate, storageKey } = require('./browser-helpers.cjs');
+const { startApp, navigate, storageKey, appFile } = require('./browser-helpers.cjs');
 const recording = path.resolve(__dirname, '../assets/human-audio/951117.mp3');
 const endpoint = 'https://api.mymemory.translated.net/get';
 const bilingual = '1\n00:00:00,000 --> 00:00:01,460\nThe line is busy now.\n现在占线。\n\n2\n00:00:01,460 --> 00:00:02,810\nPlease hold the line.';
@@ -142,5 +142,23 @@ const bilingual = '1\n00:00:00,000 --> 00:00:01,460\nThe line is busy now.\n现�
     assert.deepEqual(await snapshot(page), after);
     assert.deepEqual(errors, []);
     console.log('PASS local Whisper timed captions from real audio, mobile layout and playback cancellation');
+    if (!process.env.INTENSIVE_BASE_URL) {
+      const cached = await app.newContext();
+      try {
+        const oldPage = await cached.newPage();
+        const html = appFile('/').body.toString().replace(/(<section id="view-listening"[^>]*>)[\s\S]*?<\/section>/, '$1</section>');
+        await oldPage.route(app.url + '/', route => route.fulfill({ contentType: 'text/html', body: html }));
+        await oldPage.goto(app.url);
+        assert.equal(await oldPage.evaluate(() => dailyEnglishStudioReady), true);
+        await navigate(oldPage, 'listening'); assert.equal(await oldPage.locator('#listeningSource').isVisible(), true);
+        await oldPage.close();
+        const partial = await cached.newPage();
+        await partial.route('**/listeningCaptions.js', route => route.abort());
+        await partial.goto(app.url); assert.equal(await partial.evaluate(() => dailyEnglishStudioReady), true);
+        await navigate(partial, 'listening'); assert.equal(await partial.locator('#intensiveAssistant').isHidden(), true);
+        assert.equal(await partial.locator('#listeningSource').isVisible(), true);
+      } finally { await cached.close(); }
+      console.log('PASS previous HTML and missing optional captions script both retain the original studio');
+    }
   } finally { await context.close(); await app.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

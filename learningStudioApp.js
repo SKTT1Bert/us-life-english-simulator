@@ -38,12 +38,18 @@
         if (level?.lessons[0]) root.openPathwayLesson(levelId, level.lessons[0].id);
       }
     });
-    listening = root.ListeningLab.mount(document.getElementById('listeningPractice'), { catalog: PATHWAY_CATALOG, getProgress: () => state.learningStudio, commit });
-    assistant = root.IntensiveListening.mount(document.getElementById('intensiveAssistant'), {
-      clips: root.HUMAN_AUDIO, level: state.learningStudio.preferences.levelId,
-      findExpression: (phrase, id) => state.customExpressions.find(item => item.id === id) || CustomExpressions.findDuplicate(state.customExpressions, phrase),
-      edit: openExpressionEditor, review: startRecall
-    });
+    // A returning browser can have the previous HTML or a previous audio script in its cache.
+    const practiceTarget = document.getElementById('listeningPractice') || document.getElementById('view-listening');
+    listening = root.ListeningLab.mount(practiceTarget, { catalog: PATHWAY_CATALOG, getProgress: () => state.learningStudio, commit });
+    const assistantPanel = document.getElementById('intensiveAssistant');
+    if (assistantPanel) {
+      assistantPanel.hidden = !(root.IntensiveListening && root.ListeningCaptions && root.EnglishSpeech?.playRecordings);
+      if (!assistantPanel.hidden) assistant = root.IntensiveListening.mount(assistantPanel, {
+        clips: root.HUMAN_AUDIO, level: state.learningStudio.preferences.levelId,
+        findExpression: (phrase, id) => state.customExpressions.find(item => item.id === id) || CustomExpressions.findDuplicate(state.customExpressions, phrase),
+        edit: openExpressionEditor, review: startRecall
+      });
+    }
     root.SkillWorkshop.mount(document.getElementById('view-workshop'), {
       catalog: SKILL_CATALOG, pathway: PATHWAY_CATALOG, level: () => state.learningStudio.preferences.levelId,
       progress: () => state.skillWorkshop,
