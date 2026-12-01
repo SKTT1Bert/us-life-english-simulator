@@ -101,20 +101,66 @@
     active = null; run.cleanup?.(); emit('朗读结束，可以再听一遍或试着跟读。', run.options); run.options.onEnd?.();
   }
   function playClip(clip, options = {}) {
-    const run = start(options);
     let source;
     try { source = root.AudioVoices.resolve(clip); if (!source?.src) throw Error('这段音频暂时不可用，请换一段材料。'); }
-    catch (error) { fail(run, error); return; }
+    catch (error) { fail(start(options), error); return; }
     const description = source.synthetic ? `AI 合成 · ${source.speaker}` : '真人录音';
-    const audio = new Audio(source.src), timer = setTimeout(() => fail(run, new Error('音频加载超时，请检查网络后重试。')), 20000);
-    audio.playbackRate = options.rate || 1;
-    run.cleanup = () => { clearTimeout(timer); audio.onplaying = audio.onended = audio.onerror = null; audio.pause(); audio.removeAttribute('src'); audio.load(); };
-    let started = false;
-    audio.onplaying = () => { if (active !== run) return; clearTimeout(timer); emit(`正在播放${description}…`, options); if (!started) { started = true; options.onStart?.(0); } };
-    audio.onended = () => finish(run);
-    audio.onerror = () => fail(run, new Error('音频未能播放，请检查网络后重试。'));
-    emit(`正在加载${description}…`, options);
-    audio.play().catch(() => fail(run, new Error('播放未启动，请再次点击播放。')));
+    playRecordings([{ src: source.src }], { ...options, description });
+  }
+  function playRecordings(cues, options = {}) {
+    const run = start(options), audio = new Audio();
+    const description = options.description || '原声';
+    let index = -1, source = '', boundaryTimer, loadTimer;
+    function clearTimers() { clearTimeout(boundaryTimer); clearTimeout(loadTimer); }
+    run.cleanup = () => {
+      clearTimers();
+      audio.onplaying = audio.onloadedmetadata = audio.ontimeupdate = audio.onended = audio.onerror = null;
+      audio.pause(); audio.removeAttribute('src'); audio.load();
+    };
+    function next() {
+      clearTimers();
+      if (active !== run) return;
+      const cue = cues[++index], current = index;
+      if (!cue) { finish(run); return; }
+      const isCurrent = () => active === run && current === index;
+      const startAt = cue.start ?? 0, endAt = cue.end;
+      let started = false;
+      function checkBoundary() {
+        clearTimeout(boundaryTimer);
+        if (!isCurrent() || !started || endAt == null || audio.seeking) return;
+        const remaining = endAt - audio.currentTime;
+        if (remaining <= 0.01) { next(); return; }
+        // Always check the media clock again; a stalled download must not skip a cue.
+        boundaryTimer = setTimeout(checkBoundary, Math.max(20, remaining * 1000 / audio.playbackRate));
+      }
+      audio.onplaying = () => {
+        if (!isCurrent()) return;
+        clearTimeout(loadTimer);
+        if (!started) { started = true; emit(`正在播放${description}…`, options); options.onStart?.(current); }
+        checkBoundary();
+      };
+      audio.ontimeupdate = checkBoundary;
+      audio.onended = () => { if (isCurrent() && audio.ended) next(); };
+      audio.onerror = () => fail(run, new Error('音频未能播放，请检查文件格式或网络后重试。'));
+      if (source !== cue.src) { source = cue.src; audio.src = source; }
+      function seek() {
+        if (!isCurrent()) return;
+        if (Number.isFinite(audio.duration) && startAt >= audio.duration) { fail(run, new Error('这句字幕超出了音频时长，请检查是否选对了文件。')); return; }
+        audio.currentTime = startAt;
+      }
+      audio.onloadedmetadata = seek;
+      // Setting the default playback start before metadata also preserves the mobile play gesture.
+      seek();
+      if (!isCurrent()) return;
+      audio.playbackRate = options.rate || 1;
+      loadTimer = setTimeout(() => fail(run, new Error('音频加载超时，请再试一次。')), 20000);
+      emit(`正在加载${description}…`, options);
+      audio.play().then(() => {
+        // Seeking within a playing source need not fire another playing event.
+        if (isCurrent() && !started && !audio.paused && !audio.seeking) audio.onplaying?.();
+      }).catch(() => { if (isCurrent()) fail(run, new Error('播放未启动，请再次点击播放。')); });
+    }
+    next();
   }
   function play(texts, options = {}) {
     const run = start(options), voice = root.AudioVoices.current();
@@ -173,7 +219,7 @@
       })().catch(error => fail(run, error));
     } catch (error) { fail(run, error); }
   }
-  root.EnglishSpeech = { play, playClip, stop, setMode, mode: () => mode, isActive: () => Boolean(active), splitText };
+  root.EnglishSpeech = { play, playClip, playRecordings, stop, setMode, mode: () => mode, isActive: () => Boolean(active), splitText };
   root.addEventListener('daily-english-voice', () => { stop(undefined, true); emit(`已切换为${root.AudioVoices.current().label}，下次朗读生效。`); });
   root.addEventListener('daily-english-view', () => stop());
   document.addEventListener('play', event => { if (event.target instanceof HTMLAudioElement) stop(); }, true);

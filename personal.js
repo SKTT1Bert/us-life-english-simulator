@@ -1,5 +1,6 @@
 let editingExpressionId = null;
 let expressionProvenance = 'user';
+let afterExpressionSaved = null;
 let pendingProgressImport = null;
 
 // Write before replacing the active state: a failed save leaves the old progress intact.
@@ -35,7 +36,8 @@ function invalidatePersonalPractice() {
   if ($('#view-quiz').classList.contains('active')) setPracticeMode($('#practiceMode').value);
 }
 
-function openExpressionEditor(record = null, provenance = 'user') {
+function openExpressionEditor(record = null, provenance = 'user', onSaved = null) {
+  afterExpressionSaved = onSaved;
   editingExpressionId = record?.id || null;
   expressionProvenance = record?.provenance || provenance;
   $('#expressionForm').reset();
@@ -121,6 +123,7 @@ function setupPersonalExpressions() {
     if ($('#expressionDialog').open) return;
     $('#expressionForm').reset();
     editingExpressionId = null;
+    afterExpressionSaved = null;
   });
   $('#expressionForm').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -147,6 +150,13 @@ function setupPersonalExpressions() {
       }
       invalidatePersonalPractice();
       $('#expressionDialog').close();
+      if (afterExpressionSaved) {
+        const notifySaved = afterExpressionSaved;
+        afterExpressionSaved = null;
+        renderAll();
+        notifySaved(saved);
+        return;
+      }
       $('#expressionSource').value = 'custom';
       $('#searchInput').value = '';
       $('#categoryFilter').value = 'all';

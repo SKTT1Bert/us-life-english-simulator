@@ -325,7 +325,11 @@
     root.addEventListener('daily-english-view', viewChanged); root.addEventListener('pagehide', stop); root.addEventListener('beforeunload', beforeUnload); doc.addEventListener('visibilitychange', hidden);
     mounted = { hasPendingWork, stop, refresh: () => { if (!hasPendingWork() && progressSnapshot !== JSON.stringify(options.getProgress())) render(); },
       resetSession: () => { stop(); drafts.clear(); savedNotice = ''; render(); },
-      openLesson: (id, segmentId) => { difficultOnly = false; return choose(id, segmentId); },
+      openLesson: (id, segmentId) => {
+        const assistant = doc.getElementById('intensiveAssistant');
+        if (assistant) assistant.open = false;
+        difficultOnly = false; return choose(id, segmentId);
+      },
       destroy: () => { stop(); root.removeEventListener('daily-english-view', viewChanged); root.removeEventListener('pagehide', stop); root.removeEventListener('beforeunload', beforeUnload); doc.removeEventListener('visibilitychange', hidden); } };
     render(); return mounted;
   };

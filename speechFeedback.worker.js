@@ -29,7 +29,8 @@ self.onmessage = async ({ data }) => {
       const processor = new WhisperProcessor({}, { tokenizer, feature_extractor: new WhisperFeatureExtractor(featureConfig) }, null);
       transcriber = new AutomaticSpeechRecognitionPipeline({ task: 'automatic-speech-recognition', tokenizer, processor, model });
     }
-    const output = await transcriber(data.audio, { max_new_tokens: 160, return_timestamps: false });
-    self.postMessage({ id: data.id, text: output.text.trim(), engine: 'Whisper tiny.en (79fb389)' });
+    const timed = data.timestamps === true;
+    const output = await transcriber(data.audio, { max_new_tokens: 160, return_timestamps: timed });
+    self.postMessage({ id: data.id, text: output.text.trim(), ...(timed ? { chunks: output.chunks } : {}), engine: 'Whisper tiny.en (79fb389)' });
   } catch (error) { console.error('Speech engine unavailable:', error.stack); transcriber = null; self.postMessage({ id: data.id, error: '本机语音转写暂时不可用。可以保留录音，改为输入文字继续练习。' }); }
 };
