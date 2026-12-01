@@ -39,6 +39,8 @@ jobs:
         run: node tests/learning-studio-browser.cjs
       - name: Bilingual listening, original audio replay and review preservation
         run: node tests/intensive-listening-browser.cjs
+      - name: Gemini caption workflow on desktop and mobile with a deterministic provider fixture
+        run: node tests/gemini-listening-browser.cjs
       - name: Real human audio, local grammar and speech engines
         run: node tests/skill-runtime-browser.cjs
       - name: Speaking, writing, revisions and alternate assessments

@@ -10,7 +10,13 @@
 
 只有点击「翻译这句」，网站才将所选的英文句子发给 MyMemory。匿名接口每天提供 5,000 字符的免费额度，单句上限为 500 字节。额度不足时可以手动填写中文。[MyMemory 使用额度](https://mymemory.translated.net/doc/usagelimits.php)
 
-也可以在独立的 [Colab 笔记本](https://colab.research.google.com/github/SKTT1Bert/us-life-english-simulator/blob/main/tools/bilingual-captions.ipynb) 中，用自己的 Gemini 免费层项目对最长 5 分钟的音频生成双语 VTT，再和原音频一起载入网站。该步骤使用 Google 的音频理解接口生成时间码，需听原声校对。项目密钥从 Colab Secrets 读取。[Gemini 音频说明](https://ai.google.dev/gemini-api/docs/audio) · [免费层价格和数据使用](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite)
+在「使用自己的音频」中，手机和电脑都可以选择一段英文录音（最长 5 分钟、最多 20 MB），再点「用 Gemini 生成双语字幕」。生成后点任意一句即可听对应的原声。保存前可以对照原声修改英文和中文。刷新页面后，已保存的表达仍可复习，音频需要重新选择。
+
+点击生成时，浏览器会把所选录音转为单声道 WAV，去掉文件名和原文件的附加信息。使用站点项目时，字幕服务将音频转交 Google，处理后只返回带时间码的中英字幕。学习进度和配对码始终独立。站点项目未配置时，页面会展开个人项目设置。使用自己的项目时，密钥只在当前页面临时使用，音频由本机直接发送给 Google。
+
+想只用免费额度，请选未启用结算的 Google 项目。免费层的可用额度按项目而定，Google 可能使用提交的内容改进产品。达到额度后，可以稍后再试或选择本机载入。[Google 免费层和数据使用](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.5-flash-lite) · [项目额度](https://aistudio.google.com/rate-limit)
+
+站点维护者可将项目专用密钥配置为字幕服务的加密环境变量 `DAILY_ENGLISH_GEMINI_API_KEY`。服务固定使用 `gemini-3.5-flash-lite`，全站每分钟最多 3 次、每个 UTC 日最多 20 次。限额计数只保存请求次数和到期时间。需要导出 WebVTT 文件时也可以使用配套笔记本。[Colab 字幕导出](https://colab.research.google.com/github/SKTT1Bert/us-life-english-simulator/blob/main/tools/bilingual-captions.ipynb)
 
 选择「加入个人表达和复习」后可编辑英文与中文。确认时，表达和首次复习日期一起写入原有进度，沿用已有导出、导入和加密同步。已保存的句子可直接复习，重听不会改动原有练习次数或复习日期。
 
