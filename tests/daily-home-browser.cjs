@@ -26,6 +26,7 @@ const { startApp, navigate, storageKey } = require('./browser-helpers.cjs');
     const saved = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), storageKey);
     await open();
     assert.equal(await page.locator('#homeImage').getAttribute('src'), 'assets/cafe.png');
+    assert.equal(await page.locator('#homeTitle').innerText(), 'Café');
     assert.equal(await page.locator('#homeWord em').innerText(), 'barista');
     assert.equal(await page.locator('#homeQuote').textContent(), 'For here or to go?');
     assert.equal(await page.locator('#homeDate').getAttribute('datetime'), '2026-12-01');
@@ -64,6 +65,7 @@ const { startApp, navigate, storageKey } = require('./browser-helpers.cjs');
     await page.clock.fastForward('02:00:01');
     assert.equal(await page.locator('#homeDate').getAttribute('datetime'), '2026-12-02');
     assert.equal(await page.locator('#homeImage').getAttribute('src'), 'assets/airport.png');
+    assert.equal(await page.locator('#homeTitle').innerText(), 'Airport');
     assert.notEqual(await page.locator('#homeQuote').textContent(), 'For here or to go?');
     await page.locator('#homeStart').click();
     assert.equal(await page.locator('#view-scenarios').isVisible(), true);
@@ -91,6 +93,7 @@ const { startApp, navigate, storageKey } = require('./browser-helpers.cjs');
       assert.equal(rotation.december[(rotation.december.indexOf(end) + 1) % rotation.length], next);
     }
     await page.setViewportSize({ width: 320, height: 680 });
+    const titles = new Set();
     for (let day = 0; day < rotation.length; day++) {
       await page.clock.setSystemTime(new Date(Date.UTC(2026, 11, day + 1, 17)));
       const layout = await page.evaluate(async () => {
@@ -103,7 +106,11 @@ const { startApp, navigate, storageKey } = require('./browser-helpers.cjs');
           overflow: document.documentElement.scrollWidth > innerWidth };
       });
       assert.deepEqual(layout, { wordVisible: true, overflow: false }, rotation.december[day]);
+      const title = await page.locator('#homeTitle').innerText();
+      assert.ok(title && !/^At the /i.test(title), rotation.december[day]);
+      titles.add(title);
     }
+    assert.equal(titles.size, rotation.length);
     assert.deepEqual(errors, []);
     console.log('PASS local midnight, tab restoration, complete scene rotation and both daylight-saving transitions');
   } finally { await app.close(); }
