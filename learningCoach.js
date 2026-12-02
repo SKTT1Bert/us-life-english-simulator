@@ -209,13 +209,15 @@
       wrapper.append(select); return wrapper;
     }
     function drawToday() {
-      if (!targetToday || dirty || targetToday.querySelector('form')?.contains(document.activeElement)) return;
+      if (!targetToday) return;
       const data = buildPlan(options.getProgress(), getCatalogs());
+      options.onPlan?.(data, options.navigate);
+      if (dirty || targetToday.querySelector('form')?.contains(document.activeElement)) return;
       const section = element('section', 'learning-coach coach-today'); section.setAttribute('aria-labelledby', 'coachTodayTitle');
       const top = element('div', 'coach-top');
-      const intro = element('div'); intro.append(element('span', 'coach-eyebrow', 'YOUR NEXT STEPS'));
-      const heading = element('h2', '', '把今天的时间，用在最需要的地方'); heading.id = 'coachTodayTitle'; intro.append(heading);
-      intro.append(element('p', 'coach-subtitle', '先巩固，再学一点。每项只安排一个小步骤，做多少由你决定。'));
+      const intro = element('div');
+      const heading = element('h2', '', '学习计划设置'); heading.id = 'coachTodayTitle'; intro.append(heading);
+      intro.append(element('p', 'coach-subtitle', '按你的时间、学习阶段和用途安排练习。'));
       const budget = element('div', 'coach-budget'); budget.append(element('strong', '', String(data.budget)), element('span', '', '分钟预算'));
       top.append(intro, budget); section.append(top);
       const form = element('form', 'coach-preferences'); form.setAttribute('aria-label', '今日学习计划设置');
@@ -229,7 +231,8 @@
         event.preventDefault();
         const patch = { minutes: Number(form.querySelector('#coachMinutes').value), levelId: form.querySelector('#coachLevel').value, goal: form.querySelector('#coachGoal').value };
         try {
-          const changedPatch = Object.fromEntries(Object.entries(patch).filter(([key, value]) => value !== data.preferences[key]));
+          const saved = preferences(options.getProgress());
+          const changedPatch = Object.fromEntries(Object.entries(patch).filter(([key, value]) => value !== saved[key]));
           if (Object.keys(changedPatch).length && !options.commit({ type: 'preferences', patch: changedPatch })) throw new Error('save');
           dirty = false; successMessage = '计划已更新。课程与已有记录保持不变。';
           document.activeElement?.blur(); refresh(); targetToday.querySelector('[role=status]')?.focus();
@@ -241,8 +244,13 @@
       info.append(element('p', '', `为你安排 ${data.tasks.length} 个小步骤，预计约 ${data.plannedMinutes} 分钟。时间仅供安排，不代表已完成整节课。`),
         button('不确定从哪开始？做起点诊断', { type: 'diagnostic' }, 'coach-link'));
       section.append(info);
-      const tasks = element('ol', 'coach-tasks');
+      const tasks = element(options.onPlan ? 'details' : 'ol', options.onPlan ? 'home-plan-details' : 'coach-tasks');
+      if (options.onPlan) tasks.append(element('summary', '', '为什么安排这些练习？'));
       data.tasks.forEach((task, index) => {
+        if (options.onPlan) {
+          tasks.append(element('h3', '', task.title), element('p', '', task.detail), element('p', '', task.reason));
+          return;
+        }
         const li = element('li', 'coach-task'), number = element('span', 'coach-step', String(index + 1)); number.setAttribute('aria-hidden', 'true');
         const body = element('div', 'coach-task-body'); body.append(element('span', 'coach-task-label', `${task.label} · 约 ${task.minutes} 分钟`),
           element('h3', '', task.title), element('p', '', task.detail), element('p', 'coach-reason', task.reason));
@@ -312,7 +320,14 @@
       targetReport.replaceChildren(section);
     }
     function refresh() { drawToday(); drawReport(); }
-    mounted = { refresh, hasPendingWork: () => dirty, resetSession: () => {
+    mounted = { refresh, hasPendingWork: () => dirty, setMinutes(minutes) {
+      if (minutes === preferences(options.getProgress()).minutes) return true;
+      if (!options.commit({ type: 'preferences', patch: { minutes } })) return false;
+      // Keep any unsaved level/goal choices in the full form.
+      const select = targetToday?.querySelector('#coachMinutes');
+      if (select) select.value = String(minutes);
+      return true;
+    }, resetSession: () => {
       dirty = false; successMessage = ''; if (targetToday?.contains(document.activeElement)) document.activeElement.blur(); refresh();
     } }; refresh(); return mounted;
   }

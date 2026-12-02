@@ -22,23 +22,16 @@
   <link rel="stylesheet" href="listeningLab.css" />
   <link rel="stylesheet" href="skillWorkshop.css" />
   <link rel="stylesheet" href="speechSettings.css" />
+  <link rel="stylesheet" href="dailyHome.css" />
   <script src="syncGate.js"></script>
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">E</div>
-      <div>
-        <h1>Daily English Lab</h1>
-        <p>每天一点，把英语用起来。</p>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button id="openSpeechSettings" class="ghost-btn" type="button" aria-haspopup="dialog">朗读设置</button>
-      <button id="openSyncBtn" class="ghost-btn" type="button">多设备同步</button>
-      <button id="themeToggle" class="ghost-btn" type="button">深色模式</button>
-      <button id="exportBtn" class="ghost-btn" type="button">导出进度</button>
-    </div>
+  <header class="home-brand-header">
+    <button class="home-brand" type="button" data-home-route="today" aria-label="Daily English Lab 首页">
+      <svg aria-hidden="true"><use href="assets/home-icons.svg#i-brand"/></svg>
+      <span>Daily English<span> Lab</span></span>
+    </button>
+    <a class="home-mobile-settings" href="#studyTools" aria-label="学习设置"><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-sliders"/></svg></a>
   </header>
 
   <div id="globalSpeechBar" class="global-speech-bar" hidden><p id="globalSpeechStatus" role="status"></p><button id="cancelSpeechPlayback" type="button" class="small-btn">停止当前声音</button></div>
@@ -70,7 +63,7 @@
           <span>学习<small>表达、基础与真实场景</small></span>
         </button>
         <button class="nav-btn primary-nav-btn" type="button" data-view="quiz" data-nav-group="practice">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L20 8a2.1 2.1 0 0 0-5-5L4 14l-1 7 7-1"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/home-icons.svg#i-headset"/></svg>
           <span>练习<small>试着表达，复习巩固</small></span>
         </button>
         <button class="primary-nav-btn" type="button" data-nav-group="personal" aria-controls="personalNavigation">
@@ -78,10 +71,17 @@
           <span>我的<small>收藏与学习记录</small></span>
         </button>
       </nav>
-      <div class="side-card">
-        <span class="side-label">学习积累</span>
-        <div class="side-total"><strong id="sideLearned">0</strong><span>条表达</span></div>
-        <span class="side-note">已学习 · 包含以往记录</span>
+      <div class="home-rail-bottom">
+        <button type="button" class="home-route" data-home-route="pathway">
+          <span>当前学习路线 <svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-diagonal"/></svg></span>
+          <span class="home-stage"><strong id="homeStage"></strong><span id="homeStageTitle"></span></span>
+          <span class="home-stage-line" id="homeStageLine" aria-hidden="true"></span>
+          <span class="home-stage-range" aria-hidden="true"><span>Pre-A1</span><span>C1</span></span>
+        </button>
+        <div class="home-rail-tools">
+          <button type="button" id="homeSync"><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-sync"/></svg>多设备同步</button>
+          <a href="#studyTools"><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-sliders"/></svg>学习设置</a>
+        </div>
       </div>
     </aside>
 
@@ -105,17 +105,40 @@
         <button class="nav-btn context-nav-btn" type="button" data-view="workshop">口语与写作</button>
       </nav>
       <section id="view-today" class="view active">
-        <div class="hero-card">
-          <div>
-            <span class="eyebrow">Today's Practice</span>
-            <h2>温习学过的，再学一点新的</h2>
-            <p>选择今天能投入的时间，先复习与补练，再学一点新的。按自己的节奏，把听懂、读懂和说出来连在一起。</p>
+        <div class="home-dashboard" id="dailyHome">
+          <header class="home-page-top">
+            <div><time id="homeDate"></time><h1>今日学习</h1></div>
+            <div class="home-budget" role="group" aria-label="每日时长"><span><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-clock"/></svg>每日时长</span>
+              <div><button type="button" data-home-minutes="5">5 分钟</button><button type="button" data-home-minutes="10">10 分钟</button><button type="button" data-home-minutes="20">20 分钟</button></div>
+            </div>
+            <label class="home-mobile-budget"><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-clock"/></svg><select id="homeMinutes" aria-label="每日时长"><option value="5">5 分钟</option><option value="10">10 分钟</option><option value="20">20 分钟</option></select></label>
+          </header>
+          <p id="homeNotice" class="practice-note" role="status" hidden></p>
+          <section class="home-lesson" aria-labelledby="homeTitle" hidden>
+            <div class="home-lesson-body">
+              <div class="home-kicker"><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-signal"/></svg><span id="homeMode"></span><b id="homeLevel"></b></div>
+              <h2 lang="en" id="homeTitle"></h2><h3 id="homeSubtitle"></h3><p id="homeFocus"></p>
+              <div class="home-actions"><button type="button" id="homeStart"><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-play"/></svg><span></span></button><small><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-clock"/></svg>约 3 分钟</small></div>
+            </div>
+            <div class="home-photo"><img id="homeImage" fetchpriority="high" sizes="(max-width: 730px) calc(100vw - 32px), (max-width: 1150px) calc(48vw - 101px), calc(46vw - 103px)" alt=""><button type="button" id="homeWord" hidden><span class="home-pin"></span><span class="home-word-label"><em lang="en"></em><span></span></span></button></div>
+          </section>
+          <div class="home-practice">
+            <section class="home-plan" aria-labelledby="homePlanTitle">
+              <div class="home-section-head"><h2 id="homePlanTitle">今日计划</h2><span id="homePlanMeta"></span></div>
+              <ol id="homeTasks" class="coach-tasks"></ol>
+            </section>
+            <article class="home-phrase" aria-labelledby="homePhraseTitle" hidden>
+              <h2 id="homePhraseTitle">今日表达</h2>
+              <button id="homeFavorite" type="button" aria-label="收藏今日表达" aria-pressed="false"><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-mark"/></svg></button>
+              <blockquote id="homeQuote" lang="en"></blockquote><p id="homeMeaning"></p>
+              <button id="homeSpeak" type="button" aria-label="听今日表达的发音"><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-volume"/></svg><span>听发音</span></button>
+              <span class="home-wave" aria-hidden="true"></span>
+            </article>
           </div>
-          <div class="hero-stats">
-            <div><strong id="totalCount">0</strong><span>总表达</span></div>
-            <div><strong id="streakCount">0</strong><span>连续天数</span></div>
-            <div><strong id="todayDone">0/5</strong><span>今日新表达</span></div>
-          </div>
+          <section class="home-explore" aria-labelledby="homeExploreTitle">
+            <div class="home-section-head"><h2 id="homeExploreTitle">探索生活场景</h2><button type="button" id="homeAllScenes">全部场景 <span aria-hidden="true">→</span></button></div>
+            <div id="homePlaces"></div>
+          </section>
         </div>
         <div id="learningCoachToday"></div>
         <div id="pathwayToday" class="pathway-today"></div>
@@ -132,6 +155,7 @@
         </div>
         <p class="trending-intro">本期精选：常见社交口语与近期网络表达 · 2026-10 核对。</p>
         <div id="todayList" class="card-grid"></div>
+        <div class="home-totals"><span>已学表达 <b id="sideLearned">0</b></span><span>全部表达 <b id="totalCount">0</b></span><span>连续学习 <b id="streakCount">0</b> 天</span><span>今日新表达 <b id="todayDone">0/5</b></span></div>
       </section>
 
       <section id="view-pathway" class="view" aria-label="零基础到 C1 学习路线"></section>
@@ -543,6 +567,15 @@
       </section>
     </section>
   </main>
+  <footer id="studyTools" class="home-settings" tabindex="-1" aria-label="学习设置">
+    <h2>学习设置</h2>
+    <div class="header-actions">
+      <button id="openSpeechSettings" class="ghost-btn" type="button" aria-haspopup="dialog">朗读设置</button>
+      <button id="openSyncBtn" class="ghost-btn" type="button">多设备同步</button>
+      <button id="themeToggle" class="ghost-btn" type="button">深色模式</button>
+      <button id="exportBtn" class="ghost-btn" type="button">导出进度</button>
+    </div>
+  </footer>
 
   <dialog id="expressionDialog" class="editor-dialog" aria-labelledby="expressionDialogTitle">
     <form id="expressionForm">
@@ -618,7 +651,7 @@
   <script src="listeningCaptions.js"></script>
   <script src="intensiveListening.js"></script>
   <script src="learningStudioProgress.js"></script>
-  <script src="learningCoach.js"></script>
+  <script src="learningCoach.js?v=today-home-1"></script>
   <script src="pathwayProgress.js"></script>
   <script src="review.js"></script>
   <script src="customExpressions.js"></script>
@@ -630,7 +663,7 @@
   <script src="syncCrypto.js"></script>
   <script src="syncController.js"></script>
   <script src="syncUI.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=today-home-1"></script>
   <script src="navigation.js"></script>
   <script src="translator.js"></script>
   <script src="foundationStudy.js"></script>
@@ -643,7 +676,8 @@
   <script src="data/sceneLessonsServices.js"></script>
   <script src="pictureLearning.js"></script>
   <script src="sceneLearning.js"></script>
-  <script src="learningStudioApp.js"></script>
+  <script src="dailyHome.js"></script>
+  <script src="learningStudioApp.js?v=today-home-1"></script>
   <script src="syncApp.js"></script>
 </body>
 </html>

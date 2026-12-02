@@ -17,6 +17,8 @@
 
 Version 1.2 | 2026-10-01 | HUDK 4054 Individual Assignment #2
 
+> **Daily scene** — The homepage pairs a scene illustration with vocabulary, a phrase and a practice link. The 22 existing scenes rotate at local midnight. Your 5-, 10- or 20-minute plan uses your saved learning preferences and progress.
+
 > **Intensive listening assistant** — Open 练习 → 精听与跟读 → 精听助手 to replay original audio one sentence at a time and save expressions for review. Under 使用自己的音频, Gemini can generate English and Chinese captions for a clip of up to five minutes. You can also import SRT/VTT subtitles or transcribe a short clip on your device. [Listening guide](docs/listening-lab.md)
 
 > **Unified course voices:** The four AI voices now also read integrated courses, root/affix examples, phonics whole words, expression examples and scene dialogue. A global voice setting defaults to the soft American female voice and preserves prior choices. Course synthesis runs locally after an on-demand download of about 110 MB; the 24 pre-generated passages still play without that model. Users can explicitly choose device speech. Playback cancellation, bounded audio caching and long-text chunking keep drafts and existing learning IDs intact. No learning schema or encrypted-sync migration is required. See [voice behavior and resources](AI-AUDIO-CREDITS.md).
