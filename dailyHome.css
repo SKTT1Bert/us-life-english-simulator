@@ -72,22 +72,25 @@ body .sidebar, body.scenario-focus .sidebar { position: fixed; inset: 0 auto 0 0
 .home-budget > div { display: flex; padding: 3px; background: var(--home-rail); border: 1px solid var(--border); border-radius: 24px; }
 .home-budget button { min-width: 59px; padding: 6px 10px; border-radius: 20px; font-size: 12px; }
 .home-budget button[aria-pressed="true"] { background: var(--home-forest); color: #fffdf4; }
-.home-lesson { display: grid; grid-template-columns: 51% 49%; min-height: 322px; overflow: hidden; border-radius: 18px; color: #fbfaed; background: var(--home-forest); }
-.home-lesson-body { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-width: 0; overflow: hidden; padding: 26px clamp(24px,2.8vw,48px) 29px; }
-.home-lesson-body::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 106% 129%,transparent 0 143px,#afc6a23d 144px 145px,transparent 146px 178px,#afc6a23d 179px 180px,transparent 181px 213px,#afc6a23d 214px 215px,transparent 216px 248px,#afc6a23d 249px 250px,transparent 251px); }
+.home-lesson { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0,1fr); min-height: clamp(360px,31vw,510px); overflow: hidden; border-radius: 18px; color: #fbfaed; background: var(--home-forest); }
+.home-lesson-body { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; z-index: 1; width: min(61%, 680px); min-width: 0; pointer-events: none; padding: 24px clamp(24px,2.8vw,48px) 28px; text-shadow: 0 1px 4px #071b15, 0 0 14px #071b15; }
+.home-lesson-body button { pointer-events: auto; }
+.home-lesson :is(#homeStart, #homeWord):focus-visible { outline-color: #fffdf4; }
 .home-kicker { gap: 9px; color: var(--home-lime); font-size: 12px; font-weight: 650; letter-spacing: .5px; }
 .home-kicker b { font-size: 12px; border-left: 1px solid #a5b6a3; padding-left: 9px; }
 .home-lesson h2 { font: 400 clamp(49px,5.2vw,84px)/1.03 var(--home-serif); letter-spacing: -.055em; margin: 10px 0 3px -2px; overflow-wrap: anywhere; }
-.home-lesson h2 em { color: var(--home-lime); }
+.home-lesson h2 { font-style: italic; color: var(--home-lime); }
 .home-lesson h3 { font-size: 25px; line-height: 1.5; }
 .home-lesson-body p { color: #deebde; font-size: 14px; line-height: 1.65; margin-top: 7px; }
 .home-actions { gap: 17px; margin-top: 23px; }
 #homeStart { justify-content: center; gap: 8px; min-height: 44px; padding: 0 19px; border-radius: 8px; background: var(--home-lime); color: #233c2c; font-weight: 700; }
 #homeStart .home-icon, .home-actions small .home-icon { width: 15px; height: 15px; }
 .home-actions small { gap: 6px; font-size: 12px; color: #e0e8db; }
-.home-photo { position: relative; min-width: 0; overflow: hidden; }
-#homeImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; }
-#homeWord { position: absolute; transform: translate(-50%,-50%); width: 24px; height: 24px; }
+.home-photo { position: absolute; inset: 0; min-width: 0; overflow: hidden; }
+.home-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 84% 100% at 0% 100%, rgb(10 31 25 / .99) 0%, rgb(10 31 25 / .93) 38%, rgb(10 31 25 / .72) 60%, rgb(10 31 25 / .16) 86%, transparent 100%); }
+#homeImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--home-focus-y, 30%); }
+#homeWord { position: absolute; z-index: 2; transform: translate(-50%,-50%); width: 24px; height: 24px; }
+#homeWord[aria-expanded="false"] .home-word-label { opacity: 0; pointer-events: none; }
 .home-pin { position: absolute; inset: 7px; border-radius: 50%; background: #f3f0ca; border: 2px solid #fff; box-shadow: 0 0 0 4px #fff6; }
 .home-word-label { position: absolute; right: calc(50% + 29px); top: 18px; display: flex; align-items: center; gap: 8px; white-space: nowrap; padding: 6px 10px; border-radius: 6px; color: #213a2a; background: #fffdf0; box-shadow: 0 2px 8px #132b202b; font-size: 12px; }
 .home-word-label::after { content: ""; position: absolute; left: 100%; top: 50%; width: 34px; border-top: 1px solid white; transform: rotate(-32deg); transform-origin: left; }
@@ -150,7 +153,7 @@ body .sidebar, body.scenario-focus .sidebar { position: fixed; inset: 0 auto 0 0
   .home-brand-header { padding-left: 17px; }
   .home-brand > span { font-size: 17px; }
   body .sidebar, body.scenario-focus .sidebar { padding-inline: 10px; }
-  .home-lesson { grid-template-columns: 52% 48%; }
+  .home-lesson-body { width: 59%; }
   .home-lesson h2 { font-size: clamp(39px,5vw,58px); }
   .home-practice { gap: 12px; }
   .home-plan, .home-phrase { padding-inline: 15px; }
@@ -183,13 +186,13 @@ body .sidebar, body.scenario-focus .sidebar { position: fixed; inset: 0 auto 0 0
   .home-page-top { margin-bottom: 13px; }
   .home-page-top h1 { font-size: 29px; margin-top: 2px; }
   #homeDate { font-size: 11px; }
-  .home-lesson { display: flex; flex-direction: column; min-height: 0; border-radius: 14px; }
-  .home-photo { order: -1; height: clamp(125px,37vw,210px); }
-  #homeImage { object-position: 50% 35%; }
+  .home-lesson { display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(380px, 107vw, 520px); border-radius: 14px; }
+  .home-photo::after { background: linear-gradient(0deg, rgb(10 31 25 / .99) 0%, rgb(10 31 25 / .94) 26%, rgb(10 31 25 / .62) 48%, rgb(10 31 25 / .1) 65%, transparent 70%); }
+  #homeImage { object-position: 50% var(--home-focus-mobile, 35%); }
   .home-word-label { font-size: 10px; padding: 4px 7px; gap: 5px; }
   .home-word-label em { font-size: 15px; }
   .home-word-label > span { padding-left: 5px; }
-  .home-lesson-body { padding: 14px 20px 17px; }
+  .home-lesson-body { width: 100%; padding: 14px 20px 17px; }
   .home-kicker, .home-kicker b { font-size: 10px; }
   .home-kicker { gap: 6px; }
   .home-kicker .home-icon { width: 16px; height: 16px; }
@@ -197,7 +200,7 @@ body .sidebar, body.scenario-focus .sidebar { position: fixed; inset: 0 auto 0 0
   .home-lesson h3 { font-size: 19px; }
   .home-lesson-body p { font-size: 12px; margin-top: 3px; }
   .home-actions { margin-top: 11px; gap: 12px; }
-  #homeStart { min-height: 40px; padding-inline: 14px; font-size: 13px; }
+  #homeStart { min-height: 44px; padding-inline: 14px; font-size: 13px; }
   .home-actions small { font-size: 11px; }
   .home-practice { display: flex; flex-direction: column; gap: 12px; margin-top: 13px; }
   .home-plan, .home-phrase { border-radius: 12px; }

@@ -27,8 +27,13 @@
     'insurance-office': 'what-documents-do-you-need', 'gas-station': 'how-much-is-this'
   };
   const names = {
-    cafe: 'café', dmv: 'DMV', dentist: 'dentist’s', 'hair-salon': 'salon', 'vet-pet-clinic': 'vet’s',
-    'phone-internet': 'phone shop', 'customer-service': 'service desk', 'public-transit': 'station'
+    airport: 'Airport', cafe: 'Café', hotel: 'Hotel', clinic: 'Clinic', dmv: 'DMV',
+    bank: 'Bank', 'post-office': 'Post Office', 'campus-office': 'Campus Office',
+    library: 'Library', gym: 'Gym', pharmacy: 'Pharmacy', 'hair-salon': 'Hair Salon',
+    'vet-pet-clinic': 'Vet Clinic', dentist: 'Dental Office', apartment: 'Apartment Office',
+    'customer-service': 'Service Desk', 'public-transit': 'Transit Station', 'phone-internet': 'Phone Shop',
+    'insurance-office': 'Insurance Office', 'gas-station': 'Gas Station', restaurant: 'Restaurant',
+    supermarket: 'Supermarket'
   };
 
   function mount(options) {
@@ -73,10 +78,13 @@
         wordButton.style.left = x + 'px'; wordButton.style.top = y + 'px';
         wordButton.hidden = false;
         const labelWidth = wordLabel.offsetWidth;
-        const onRight = x < width / 2;
+        const compact = root.matchMedia("(max-width: 730px)").matches;
+        const onRight = compact ? x < width / 2 : width - x >= labelWidth + 43;
         const room = onRight ? width - x : x;
         wordButton.classList.toggle('to-right', onRight);
-        wordButton.classList.toggle('above', y > height - 51);
+        const bodyTop = scenePanel.querySelector('.home-kicker').getBoundingClientRect().top - image.getBoundingClientRect().top;
+        const aboveCopy = compact && y > wordLabel.offsetHeight + 36 && y + wordLabel.offsetHeight + 28 >= bodyTop && y < bodyTop + 45;
+        wordButton.classList.toggle('above', y > height - 51 || aboveCopy);
         // Under the pin, a long bilingual label can use the full width of a phone.
         const underPin = room < labelWidth + 35;
         wordButton.classList.toggle('under-pin', underPin);
@@ -92,12 +100,15 @@
       scenePanel.hidden = !scene;
       if (!scene) return;
       clip = listening.find((lesson) => lesson.lessonId === listeningLinks[scene.id]);
-      byId('homeTitle').replaceChildren(document.createTextNode('At the '), node('em', names[scene.id] || scene.english.toLowerCase()));
+      byId('homeTitle').textContent = names[scene.id] || scene.english;
       byId('homeMode').textContent = clip ? '精听与跟读' : '看图识词';
       byId('homeLevel').textContent = clip ? clip.levelLabel : scene.category;
       byId('homeSubtitle').textContent = clip ? clip.title : scene.title;
       byId('homeFocus').textContent = scene.id === 'cafe' ? '听听顾客点了什么，想坐在哪里，再跟读一遍。' : clip?.focus || scene.description;
       wordButton.hidden = true;
+      const focalY = { airport: 22, gym: 5, apartment: 15 };
+      image.style.setProperty("--home-focus-y", (focalY[scene.id] ?? 30) + "%");
+      wordButton.setAttribute("aria-expanded", "false");
       image.alt = scene.imageAlt;
       if (scene.thumbnail) image.srcset = scene.thumbnail + ' 384w, ' + scene.image + ' 1536w';
       else image.removeAttribute('srcset');
@@ -194,7 +205,15 @@
       if (clip) options.navigate({ type: 'listening', lessonId: clip.lessonId });
       else if (scene) openScene(scene.placeId);
     });
-    wordButton.addEventListener('click', () => { if (word) options.speak(word.word); });
+    wordButton.addEventListener('click', () => {
+      if (!word) return;
+      const open = wordButton.getAttribute('aria-expanded') === 'true';
+      wordButton.setAttribute('aria-expanded', String(!open));
+      if (!open) options.speak(word.word);
+    });
+    wordButton.addEventListener('keydown', event => {
+      if (event.key === 'Escape') wordButton.setAttribute('aria-expanded', 'false');
+    });
     byId('homeSpeak').addEventListener('click', () => { if (phrase) options.speak(phrase.phrase); });
     byId('homeFavorite').addEventListener('click', () => { if (phrase) options.toggleFavorite(phrase.id); });
     byId('homeAllScenes').addEventListener('click', () => options.setView('scenarios'));
