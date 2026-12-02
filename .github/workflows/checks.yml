@@ -25,6 +25,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Existing learning flows
         run: node tests/browser.cjs
+      - name: Responsive homepage and local-date scene rotation
+        run: node tests/daily-home-browser.cjs
       - name: Personal expressions and import safety
         run: node tests/personal-browser.cjs
       - name: Contemporary expressions and stable daily plans

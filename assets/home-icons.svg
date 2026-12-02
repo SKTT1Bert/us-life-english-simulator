@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-today" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M4 10h16m-12 5 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9.5 4.5 6.5 4 3 4.5v14c3.5-.5 6.5.2 9 1.8 2.5-1.6 5.5-2.3 9-1.8v-14C17.5 4 14.5 4.5 12 6Zm0 0v14"/></symbol>
+  <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4.5" height="8" rx="2"/><rect x="16.5" y="12" width="4.5" height="8" rx="2"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 8a8 8 0 0 0-13.8-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 13.8 3l3.2-3m0 5v-5h-5"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h7m5 0h6M3 17h3m5 0h10"/><circle cx="12.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3.5 1.8"/></symbol>
+  <symbol id="i-signal" viewBox="0 0 24 24"><path d="M3.5 10v4m4-7v10m4-14v18m4-14v10m4-7v4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7.5 5c0-1 1.2-1.6 2.1-1l11 7c.8.5.8 1.5 0 2l-11 7c-.9.6-2.1 0-2.1-1Z"/></symbol>
+  <symbol id="i-diagonal" viewBox="0 0 24 24"><path d="M6 18 18 6M6.5 6H18v11.5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M6.4 4.8c0-.9.7-1.6 1.6-1.6h8c.9 0 1.6.7 1.6 1.6V21L12 17.3 6.4 21Z"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5.2 6.1 9H3.5v6h2.6l4.9 3.8ZM15 8.1a5.2 5.2 0 0 1 0 7.8m3-10.8a9 9 0 0 1 0 13.8"/></symbol>
+  <symbol id="i-brand" viewBox="0 0 44 44"><rect x="0" y="0" width="44" height="44" rx="12" fill="#193C32" stroke="none"/><path fill="#FFF7DE" stroke="none" d="M10.5 11.5h23L31 17H15.7l-1.2 2.8h12.9l-2.1 4.8H12.4l-1.2 2.8h15.3L24 33H4.8l8.1-18.8z" transform="translate(2 .2)"/><circle cx="33.7" cy="29.3" r="2.3" stroke="none" fill="#D6E793"/></symbol>
+</svg>

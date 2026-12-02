@@ -1,6 +1,6 @@
 (function (root) {
   'use strict';
-  let coach, diagnostic, listening, assistant;
+  let coach, diagnostic, listening, assistant, home;
   const progress = () => progressPayload();
   function commit(action) {
     const next = root.LearningStudioProgress.apply(state.learningStudio, action, STUDIO_CATALOG);
@@ -8,6 +8,7 @@
     candidate.learningStudio = next;
     if (!persistReplacement(candidate)) return false;
     coach?.refresh();
+    home?.refresh();
     return true;
   }
   function navigate(action) {
@@ -23,13 +24,21 @@
     else if (action.type === 'report') setView('report');
     else if (action.type === 'workshop') setView('workshop');
   }
-  root.refreshLearningStudio = () => { coach?.refresh(); diagnostic?.refresh(); listening?.refresh(); assistant?.refresh(); root.SkillWorkshop?.refresh(); };
+  root.refreshLearningStudio = () => { coach?.refresh(); diagnostic?.refresh(); listening?.refresh(); assistant?.refresh(); home?.refresh(); root.SkillWorkshop?.refresh(); };
   root.resetLearningStudioSession = () => { coach?.resetSession(); diagnostic?.resetSession(); listening?.resetSession(); root.SkillWorkshop?.resetSession(); };
   root.dailyEnglishStudioReady = (root.dailyEnglishAppReady || Promise.resolve()).then(() => {
+    if (document.getElementById('dailyHome') && root.DailyHome) {
+      home = root.DailyHome.mount({
+        scenes: root.PICTURE_LESSONS, expressions: EXPRESSIONS, listening: STUDIO_CATALOG.listening, pathway: PATHWAY_CATALOG,
+        state, navigate, setView, speak, toggleFavorite: toggleExpressionFavorite,
+        setMinutes: (minutes) => coach.setMinutes(minutes),
+        refreshPlan: () => coach?.refresh()
+      });
+    }
     coach = root.LearningCoach.mount({
       today: document.getElementById('learningCoachToday'), report: document.getElementById('learningCoachReport'),
       getProgress: progress, getCatalogs: () => ({ pathway: PATHWAY_CATALOG, foundation: FOUNDATION_CATALOG, expressions: learningExpressions() }),
-      commit, navigate
+      commit, navigate, onPlan: home?.renderPlan
     });
     diagnostic = root.LearningDiagnostic.mount(document.getElementById('view-diagnostic'), {
       getProgress: () => state.learningStudio, commit,
@@ -60,7 +69,7 @@
         coach?.refresh(); return true;
       }
     });
-    root.addEventListener('daily-english-view', () => coach?.refresh());
+    root.addEventListener('daily-english-view', (event) => { coach?.refresh(); if (event.detail?.view === 'today') home?.refresh(); });
     root.addEventListener('beforeunload', (event) => {
       if (root.LearningDiagnostic.hasPendingWork() || root.ListeningLab.hasPendingWork() || root.LearningCoach.hasPendingWork?.()) { event.preventDefault(); event.returnValue = ''; }
     });

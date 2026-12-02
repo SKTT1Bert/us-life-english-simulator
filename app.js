@@ -233,13 +233,19 @@ function renderCard(item) {
     renderAll();
   });
   node.querySelector('.recall-btn').addEventListener('click', () => startRecall(item.id));
-  favBtn.addEventListener('click', () => {
-    if (state.favorites.has(item.id)) state.favorites.delete(item.id);
-    else state.favorites.add(item.id);
-    saveState();
-    renderAll();
-  });
+  favBtn.addEventListener('click', () => toggleExpressionFavorite(item.id));
   return node;
+}
+
+function toggleExpressionFavorite(id) {
+  const wasFavorite = state.favorites.has(id);
+  if (wasFavorite) state.favorites.delete(id);
+  else state.favorites.add(id);
+  if (!saveState()) {
+    if (wasFavorite) state.favorites.add(id);
+    else state.favorites.delete(id);
+  }
+  renderAll();
 }
 
 function escapeHTML(value) {
@@ -1001,10 +1007,12 @@ function handleQuizAnswer(event) {
 function setView(viewName) {
   if (viewName !== 'pathway') { window.flushPathwayDraft?.(); window.stopPathwaySpeech?.(); }
   if (viewName !== 'foundations') { window.flushFoundationDrafts?.(); window.stopFoundationSpeech?.(); window.stopFoundationStudySpeech?.(); }
-  if (!$(`#view-${viewName}`)) return;
+  const destination = $(`#view-${viewName}`);
+  if (!destination) return;
+  const changed = !destination.classList.contains('active');
   $$('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === viewName));
   $$('.view').forEach((view) => view.classList.remove('active'));
-  $(`#view-${viewName}`).classList.add('active');
+  destination.classList.add('active');
   document.body.classList.toggle('scenario-focus', viewName === 'scenarios');
   if (viewName === 'library') renderLibrary();
   if (viewName === 'favorites') renderFavorites();
@@ -1014,6 +1022,7 @@ function setView(viewName) {
   if (viewName === 'market') { renderMarketVocabulary(); renderMarketScenarioCards(); renderMarketStats(); }
   if (viewName === 'today') window.refreshPracticeHub?.(state, { pathway: PATHWAY_CATALOG, foundation: FOUNDATION_CATALOG });
   window.syncNavigation?.(viewName);
+  if (changed) window.scrollTo(0, 0);
   window.dispatchEvent(new CustomEvent('daily-english-view', { detail: { view: viewName } }));
 }
 
