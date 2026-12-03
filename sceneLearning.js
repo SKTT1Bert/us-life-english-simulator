@@ -65,12 +65,17 @@
     requestAnimationFrame(updateGalleryControls);
   }
 
-  function selectMode(mode, moveFocus = false) {
+  function selectMode(mode, moveFocus = false, animate = false) {
+    const before = tabs.findIndex(tab => tab.getAttribute('aria-selected') === 'true');
+    const next = tabs.findIndex(tab => tab.dataset.sceneTab === mode);
     tabs.forEach(tab => {
       const selected = tab.dataset.sceneTab === mode;
       tab.setAttribute('aria-selected', String(selected));
       tab.tabIndex = selected ? 0 : -1;
-      document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+      const panel = document.getElementById(tab.getAttribute('aria-controls'));
+      panel.hidden = !selected;
+      window.InterfaceMotion?.cancel(panel);
+      if (selected && animate && before !== next) window.InterfaceMotion?.panel(panel, Math.sign(next - before));
       if (selected && moveFocus) tab.focus({ preventScroll: true });
     });
   }
@@ -132,14 +137,14 @@
   };
 
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => selectMode(tab.dataset.sceneTab));
+    tab.addEventListener('click', () => selectMode(tab.dataset.sceneTab, false, true));
     tab.addEventListener('keydown', event => {
       const next = event.key === 'ArrowRight' ? (index + 1) % tabs.length
         : event.key === 'ArrowLeft' ? (index - 1 + tabs.length) % tabs.length
         : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
       if (next === null) return;
       event.preventDefault();
-      selectMode(tabs[next].dataset.sceneTab, true);
+      selectMode(tabs[next].dataset.sceneTab, true, true);
     });
   });
   gallery.addEventListener('click', event => {
@@ -163,8 +168,8 @@
     event.currentTarget.textContent = expanded ? '收起场景列表' : '展开全部场景';
     revealSelectedCard();
   });
-  root.querySelector('#sceneGalleryPrevious').addEventListener('click', () => gallery.scrollBy({left: -gallery.clientWidth * .85, behavior: 'smooth'}));
-  root.querySelector('#sceneGalleryNext').addEventListener('click', () => gallery.scrollBy({left: gallery.clientWidth * .85, behavior: 'smooth'}));
+  root.querySelector('#sceneGalleryPrevious').addEventListener('click', () => gallery.scrollBy({left: -gallery.clientWidth * .85, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}));
+  root.querySelector('#sceneGalleryNext').addEventListener('click', () => gallery.scrollBy({left: gallery.clientWidth * .85, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'}));
   gallery.addEventListener('scroll', updateGalleryControls, {passive: true});
   new ResizeObserver(revealSelectedCard).observe(gallery);
   selector.addEventListener('change', syncPlace);

@@ -115,6 +115,15 @@
           </header>
           <p id="homeNotice" class="practice-note" role="status" hidden></p>
           <section class="home-lesson" aria-labelledby="homeTitle" hidden>
+            <div class="home-scene-pager" role="group" aria-label="浏览推荐场景">
+              <button type="button" id="homeScenePrevious" aria-label="上一个场景">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.75 4.5 7.25 12l7.5 7.5"/></svg>
+              </button>
+              <button type="button" id="homeSceneNext" aria-label="下一个场景">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.25 4.5 16.75 12l-7.5 7.5"/></svg>
+              </button>
+              <span id="homeSceneAnnouncement" class="home-screen-reader" role="status"></span>
+            </div>
             <div class="home-lesson-body">
               <div class="home-kicker"><svg class="home-icon" aria-hidden="true"><use href="assets/home-icons.svg#i-signal"/></svg><span id="homeMode"></span><b id="homeLevel"></b></div>
               <h2 lang="en" id="homeTitle"></h2><h3 id="homeSubtitle"></h3><p id="homeFocus"></p>
@@ -307,6 +316,7 @@
           <button id="scene-tab-dialogue" class="scene-mode-tab" type="button" role="tab" data-scene-tab="dialogue" aria-controls="scene-panel-dialogue" aria-selected="false" tabindex="-1">对话模拟 <span>选目标 · 多轮交流</span></button>
         </div>
         <section id="scene-panel-picture" role="tabpanel" aria-labelledby="scene-tab-picture">
+          <button id="homeSceneBack" class="ghost-btn home-scene-back" type="button" hidden>← 返回今日场景</button>
           <div id="view-picture-words" class="picture-view"></div>
           <div id="scenePictureEmpty" class="empty-state" hidden><h3>这个场所的图片课程还在补充</h3><p>你仍然可以使用已有的对话任务，或从上方选择一个带图场景。</p><button id="sceneEmptyDialogueBtn" type="button" class="primary-btn">练习这个场所的对话 →</button></div>
         </section>
@@ -664,6 +674,7 @@
   <script src="syncController.js"></script>
   <script src="syncUI.js"></script>
   <script src="app.js?v=today-home-1"></script>
+  <script src="interfaceMotion.js"></script>
   <script src="navigation.js"></script>
   <script src="translator.js"></script>
   <script src="foundationStudy.js"></script>
