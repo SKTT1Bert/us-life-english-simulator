@@ -88,7 +88,7 @@ body .sidebar, body.scenario-focus .sidebar { position: fixed; inset: 0 auto 0 0
 .home-actions small { gap: 6px; font-size: 12px; color: #e0e8db; }
 .home-photo { position: absolute; inset: 0; min-width: 0; overflow: hidden; }
 .home-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 84% 100% at 0% 100%, rgb(10 31 25 / .99) 0%, rgb(10 31 25 / .93) 38%, rgb(10 31 25 / .72) 60%, rgb(10 31 25 / .16) 86%, transparent 100%); }
-#homeImage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--home-focus-y, 30%); }
+:is(#homeImage, .home-adjacent-image) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--home-focus-y, 30%); }
 #homeWord { position: absolute; z-index: 2; transform: translate(-50%,-50%); width: 24px; height: 24px; }
 #homeWord[aria-expanded="false"] .home-word-label { opacity: 0; pointer-events: none; }
 .home-pin { position: absolute; inset: 7px; border-radius: 50%; background: #f3f0ca; border: 2px solid #fff; box-shadow: 0 0 0 4px #fff6; }
@@ -188,7 +188,7 @@ body .sidebar, body.scenario-focus .sidebar { position: fixed; inset: 0 auto 0 0
   #homeDate { font-size: 11px; }
   .home-lesson { display: flex; flex-direction: column; justify-content: flex-end; min-height: clamp(380px, 107vw, 520px); border-radius: 14px; }
   .home-photo::after { background: linear-gradient(0deg, rgb(10 31 25 / .99) 0%, rgb(10 31 25 / .94) 26%, rgb(10 31 25 / .62) 48%, rgb(10 31 25 / .1) 65%, transparent 70%); }
-  #homeImage { object-position: 50% var(--home-focus-mobile, 35%); }
+  :is(#homeImage, .home-adjacent-image) { object-position: 50% var(--home-focus-mobile, 35%); }
   .home-word-label { font-size: 10px; padding: 4px 7px; gap: 5px; }
   .home-word-label em { font-size: 15px; }
   .home-word-label > span { padding-left: 5px; }
@@ -230,3 +230,86 @@ body .sidebar, body.scenario-focus .sidebar { position: fixed; inset: 0 auto 0 0
   body .sidebar, body.scenario-focus .sidebar { padding-top: 81px; }
   .home-rail-tools { margin-top: 10px; }
 }
+
+/* Opt-in shared photo for Today → picture practice; other navigation is unchanged. */
+.home-scene-back {
+  margin: 0 0 14px;
+  scroll-margin-top: 72px;
+}
+.home-scene-motion-photo { view-transition-name: daily-scene-photo; }
+html.home-scene-motion::view-transition-group(root) { animation-duration: 240ms; }
+html.home-scene-motion::view-transition-old(root) {
+  animation-name: daily-scene-page-out;
+  mix-blend-mode: normal;
+}
+html.home-scene-motion::view-transition-new(root) {
+  animation-name: daily-scene-page-in;
+  mix-blend-mode: normal;
+}
+@keyframes daily-scene-page-out { 0%, 42% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes daily-scene-page-in { 0%, 10% { opacity: 0; } 86%, 100% { opacity: 1; } }
+html.home-scene-motion::view-transition-group(daily-scene-photo) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(.22, .72, .18, 1);
+  z-index: 1;
+}
+html.home-scene-motion::view-transition { pointer-events: none; }
+@media (max-width: 730px) {
+  .home-scene-back { scroll-margin-top: 16px; }
+  html.home-scene-motion::view-transition-group(daily-scene-photo) { animation-duration: 455ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.home-scene-motion::view-transition-group(*) { animation-duration: 1ms; }
+}
+
+/* Preview: allow horizontal card gestures without capturing vertical scroll or pinch zoom. */
+.home-lesson { touch-action: pan-y pinch-zoom; }
+.home-scene-pager {
+  position: absolute; inset: 0; z-index: 3;
+  pointer-events: none;
+}
+.home-scene-pager button {
+  position: absolute; inset-block-start: 42%;
+  transform: translateY(-50%);
+  display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #fff;
+  pointer-events: auto;
+}
+#homeScenePrevious { inset-inline-start: 6px; }
+#homeSceneNext { inset-inline-end: 6px; }
+.home-scene-pager button svg {
+  width: 31px; height: 31px;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+  /* A narrow shadow around the white stroke, not a backing plate. */
+  filter: drop-shadow(0 1px 1px rgb(8 19 17 / .82)) drop-shadow(0 0 2px rgb(8 19 17 / .48));
+}
+@media (forced-colors: active) {
+  .home-scene-pager button { color: ButtonText; }
+  .home-scene-pager button svg { filter: none; }
+}
+.home-scene-pager button:focus-visible { outline: 2px solid #fffdf4; outline-offset: -4px; }
+@media (max-width: 730px) {
+  /* Place the controls in the photo, not beside the title on small screens. */
+  .home-scene-pager button { inset-block-start: 34%; }
+  #homeScenePrevious { inset-inline-start: 3px; }
+  #homeSceneNext { inset-inline-end: 3px; }
+}
+.home-screen-reader { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar .primary-nav-btn, .context-nav-btn, .scene-mode-tab {
+    transition: background-color 170ms ease-out, color 170ms ease-out, border-color 170ms ease-out;
+  }
+  .home-scene-pager button svg, #homeStart { transition: transform 180ms cubic-bezier(.22,.78,.24,1), background-color 160ms ease-out; }
+  .home-scene-pager button:active svg, #homeStart:active { transform: scale(.95); }
+}
+
+/* A fixed frame and text layer over two independently moving photos. */
+.home-lesson > .home-photo { z-index: 0; }
+.home-lesson > .home-lesson-body { z-index: 2; }
+.home-adjacent-scene {
+  position: absolute; inset: 0; z-index: 1; overflow: hidden;
+  pointer-events: none; background: var(--home-forest);
+}
+.home-window-dragging #homeWord { visibility: hidden; }

@@ -68,6 +68,7 @@ const { startApp, navigate, storageKey } = require('./browser-helpers.cjs');
     assert.equal(await page.locator('#homeTitle').innerText(), 'Airport');
     assert.notEqual(await page.locator('#homeQuote').textContent(), 'For here or to go?');
     await page.locator('#homeStart').click();
+    await page.locator('#homeSceneBack').waitFor({ state: 'visible' });
     assert.equal(await page.locator('#view-scenarios').isVisible(), true);
     assert.equal(await page.locator('#placeSelect').inputValue(), 'airport');
     await navigate(page, 'today');

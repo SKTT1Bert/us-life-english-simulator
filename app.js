@@ -1011,7 +1011,10 @@ function setView(viewName) {
   if (!destination) return;
   const changed = !destination.classList.contains('active');
   $$('.nav-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.view === viewName));
-  $$('.view').forEach((view) => view.classList.remove('active'));
+  $$('.view').forEach((view) => {
+    if (changed && view !== destination) window.InterfaceMotion?.cancel(view);
+    view.classList.remove('active');
+  });
   destination.classList.add('active');
   document.body.classList.toggle('scenario-focus', viewName === 'scenarios');
   if (viewName === 'library') renderLibrary();
@@ -1022,7 +1025,10 @@ function setView(viewName) {
   if (viewName === 'market') { renderMarketVocabulary(); renderMarketScenarioCards(); renderMarketStats(); }
   if (viewName === 'today') window.refreshPracticeHub?.(state, { pathway: PATHWAY_CATALOG, foundation: FOUNDATION_CATALOG });
   window.syncNavigation?.(viewName);
-  if (changed) window.scrollTo(0, 0);
+  if (changed) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.InterfaceMotion?.page(destination);
+  }
   window.dispatchEvent(new CustomEvent('daily-english-view', { detail: { view: viewName } }));
 }
 
