@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="skillWorkshop.css" />
   <link rel="stylesheet" href="speechSettings.css" />
   <link rel="stylesheet" href="dailyHome.css" />
+  <link rel="stylesheet" href="customReading.css?v=1" />
   <script src="syncGate.js"></script>
 </head>
 <body>
@@ -102,6 +103,7 @@
       <nav id="practiceNavigation" class="context-navigation" aria-label="练习方式" hidden>
         <button class="nav-btn context-nav-btn" type="button" data-view="quiz">表达复习</button>
         <button class="nav-btn context-nav-btn" type="button" data-view="listening">精听与跟读</button>
+        <button class="nav-btn context-nav-btn" type="button" data-view="custom-reading">自定义跟读</button>
         <button class="nav-btn context-nav-btn" type="button" data-view="workshop">口语与写作</button>
       </nav>
       <section id="view-today" class="view active">
@@ -223,7 +225,61 @@
             <p id="intensiveStatus" role="status"></p>
           </div>
         </details>
+        <button class="nav-btn small-btn" type="button" data-view="custom-reading">用自己的英文跟读 →</button>
         <div id="listeningPractice"></div>
+      </section>
+      <section id="view-custom-reading" class="view" aria-labelledby="readTitle">
+        <header class="reading-intro">
+          <span class="eyebrow">READ &amp; REPEAT</span><h2 id="readTitle">自定义跟读</h2>
+          <p>粘贴自己的英文，先听示范，再逐句读一遍。适合演讲稿、课程段落或日常对话。</p>
+        </header>
+        <div class="reading-card">
+          <label for="readInput"><strong>英文原文</strong></label>
+          <textarea id="readInput" class="recall-response" rows="6" maxlength="5000" lang="en" placeholder="Paste your English text here…"></textarea>
+          <div class="reading-actions">
+            <button class="primary-btn" id="readPrepare" type="button">开始练习</button>
+            <button class="small-btn" id="readDemo" type="button">试一段示例</button>
+            <span id="readCount" class="reading-count">0 / 5000</span>
+          </div>
+          <p class="reading-hint">文字不会自动保存。此页不调用 Google Translate 或 DeepL 的在线接口。</p>
+        </div>
+        <p id="readStatus" class="reading-status" role="status" aria-live="polite"></p>
+        <div id="readControls" hidden>
+          <div class="reading-card">
+            <div class="reading-actions">
+              <button id="readReadAll" class="primary-btn" type="button">朗读全文</button>
+              <label>语速 <select id="readSpeed"><option value="0.72">慢速</option><option value="1" selected>正常</option><option value="1.15">稍快</option></select></label>
+              <button id="readStop" class="small-btn" type="button" disabled>停止朗读</button>
+              <button id="readTranslate" class="small-btn" type="button">英译中（浏览器）</button>
+            </div>
+            <p id="readTranslateStatus" class="reading-hint" role="status"></p>
+            <p id="readTranslation" class="reading-translation" lang="zh" hidden></p>
+          </div>
+          <div class="reading-grid">
+            <div class="reading-card">
+              <h3>逐句练习</h3>
+              <ol id="readSentenceList" class="reading-sentences"></ol>
+            </div>
+            <div class="reading-card">
+              <p id="readPosition" class="eyebrow"></p>
+              <p id="readCurrent" class="reading-current" lang="en"></p>
+              <div class="reading-actions">
+                <button id="readPrev" class="small-btn" type="button">上一句</button>
+                <button id="readReadCurrent" class="primary-btn" type="button">听这句</button>
+                <button id="readSlow" class="small-btn" type="button">慢速再听</button>
+                <button id="readNext" class="small-btn" type="button">下一句</button>
+              </div>
+              <div class="reading-actions reading-record">
+                <button id="readRecord" class="small-btn" type="button">录制跟读</button>
+                <button id="readEndRecord" class="small-btn" type="button" disabled>结束录音</button>
+                <button id="readCompare" class="small-btn" type="button" disabled>本机文字对照</button>
+              </div>
+              <audio id="readReplay" aria-label="回放自己的录音" controls hidden></audio>
+              <p id="readFeedback" class="reading-translation" role="status"></p>
+              <p class="reading-hint">每句可录 30 秒。文字对照只提示可能漏读或读错的词，不给发音打分。</p>
+            </div>
+          </div>
+        </div>
       </section>
       <section id="view-workshop" class="view" aria-label="口语与写作工坊"></section>
       <section id="view-report" class="view" aria-label="学习报告"><div id="learningCoachReport"></div></section>
@@ -675,7 +731,8 @@
   <script src="syncUI.js"></script>
   <script src="app.js?v=today-home-1"></script>
   <script src="interfaceMotion.js"></script>
-  <script src="navigation.js"></script>
+  <script src="navigation.js?v=custom-reading-1"></script>
+  <script src="customReading.js?v=1"></script>
   <script src="translator.js"></script>
   <script src="foundationStudy.js"></script>
   <script src="tutorials.js"></script>
