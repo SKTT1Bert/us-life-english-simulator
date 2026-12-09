@@ -1,0 +1,24 @@
+#view-custom-reading .reading-intro { margin: 0 0 1rem; }
+#view-custom-reading .reading-intro p, .reading-hint, .reading-count { color: var(--muted); }
+#view-custom-reading [hidden] { display: none !important; }
+.reading-card { min-width: 0; padding: clamp(14px, 3vw, 24px); background: var(--panel); border: 1px solid var(--border); border-radius: 18px; margin: 0 0 12px; }
+.reading-card h3 { margin: 0 0 0.6rem; }
+#readInput { box-sizing: border-box; margin: 8px 0 10px; }
+.reading-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.reading-actions > label { display: flex; align-items: center; gap: 6px; font-size: .9rem; }
+.reading-actions select { color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 5px; }
+.reading-actions button:disabled { opacity: .55; cursor: not-allowed; }
+.reading-count { margin-inline-start: auto; font-variant-numeric: tabular-nums; font-size: .85rem; }
+.reading-hint, .reading-status { font-size: .9rem; line-height: 1.55; margin: .7rem 0 0; }
+.reading-status { margin: .55rem 0 .75rem; overflow-wrap: anywhere; }
+.reading-status:empty, .reading-hint:empty, .reading-translation:empty { display: none; }
+.reading-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 12px; }
+.reading-sentences { max-height: 32rem; overflow: auto; padding-left: 1.4rem; margin: 0; }
+.reading-sentences li { padding: 3px 3px 3px 0; }
+.reading-sentences button { text-align: left; width: 100%; font: inherit; padding: 8px 10px; cursor: pointer; border-radius: 9px; border: 1px solid var(--border); background: var(--panel); color: var(--text); overflow-wrap: anywhere; }
+.reading-sentences button[aria-pressed="true"] { border-color: #3c74cf; background: color-mix(in srgb, #618fda 18%, var(--panel)); }
+.reading-current { font-size: clamp(1.15rem, 3vw, 1.65rem); font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.reading-record { border-top: 1px solid var(--border); margin-top: 1rem; padding-top: 1rem; }
+#readReplay { margin-top: .7rem; width: 100%; }
+.reading-translation { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; line-height: 1.65; }
+@media (max-width: 730px) { .reading-grid { grid-template-columns: minmax(0, 1fr); } .reading-sentences { max-height: 13rem; } }

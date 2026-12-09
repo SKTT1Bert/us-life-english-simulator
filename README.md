@@ -216,3 +216,10 @@ The hardest thing for me was creating the specification before gathering data fr
 - [Make a README](https://www.makeareadme.com/), [Awesome README examples](https://github.com/matiassingers/awesome-readme) and [Markdownify example](https://github.com/amitmerchant1990/electron-markdownify).
 - [Shields.io](https://shields.io/badges), [Carbon](https://carbon.now.sh/) and the [first](https://www.youtube.com/watch?v=a8CwpGARAsQ) / [second](https://www.youtube.com/watch?v=E6NO0rgFub4) tutorials, read through the supplied transcripts.
 - HUDK 4054 Week 4 lecture and Rachael Abraham's *ReadMe File_Rachael Abraham.pdf*, used for structure.
+
+
+### 自定义跟读 / Read your own text
+
+Open **练习 → 自定义跟读** or [open the practice view directly](https://sktt1bert.github.io/us-life-english-simulator/?practice=read). Paste up to 5,000 characters. Play the passage, pick a sentence, or replay it slowly using the site’s existing voice settings. Optional microphone recordings stay in the current page; replay them or use local transcription to compare words. A recognition mismatch is not a pronunciation score.
+
+English-to-Chinese translation is optional and uses the browser’s on-device Translator API where available, not the Google Translate or DeepL service. The first use may download browser/voice models. Unsupported browsers can still use the listening and recording features they support. The passage is not automatically saved.
