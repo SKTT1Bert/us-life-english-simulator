@@ -38,6 +38,27 @@ const { startApp } = require('./browser-helpers.cjs');
     assert.equal(await page.locator('#readPosition').innerText(), '第 3 / 3 句');
     await page.locator('#readTranslate').click();
     await page.getByText('本机译文测试', { exact: true }).waitFor();
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const ctx = new AudioContext();
+        await ctx.resume();
+        const tone = ctx.createOscillator(), output = ctx.createMediaStreamDestination();
+        tone.connect(output); tone.start(); window.testReadingAudioContext = ctx;
+        return output.stream;
+      };
+      window.SkillMedia.request = () => ({ promise: Promise.resolve({ text: 'One more' }), cancel() {} });
+    });
+    await page.locator('#readRecord').click();
+    await page.getByText('正在录音', { exact: false }).waitFor();
+    await page.waitForTimeout(420); // The app intentionally rejects practice recordings shorter than 250 ms.
+    await page.locator('#readEndRecord').click();
+    await page.locator('#readReplay').waitFor();
+    await page.locator('#readReadCurrent').click();
+    assert.equal(await page.locator('#readReplay').isVisible(), true);
+    await page.locator('#readCompare').click();
+    await page.getByText('未识别或可能读漏：line', { exact: false }).waitFor();
+    await page.evaluate(() => window.testReadingAudioContext.close());
+
     await page.locator('#readInput').fill('<img src=x onerror="throw Error(123)">. Practice again.');
     assert.equal(await page.locator('#readControls').isVisible(), false);
     await page.locator('#readPrepare').click();

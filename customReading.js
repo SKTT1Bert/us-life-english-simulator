@@ -36,7 +36,7 @@
   if (typeof module === 'object' && module.exports) { module.exports = { sentences, compare, LIMIT }; return; }
   const $ = id => document.getElementById('read' + id);
   if (!$('Input')) return;
-  const demo = 'Now let’s look at how we’ll compare the two groups. We’ll compare Day 6 switch costs while taking Day 1 scores into account. Better math performance by itself does not show transfer to a different task.';
+  const demo = 'Good morning, everyone. Today I’ll share three ideas for building a daily reading habit. Let’s start with the smallest change you can make this week.';
   let rows = [], selected = 0, speechActive = false, audio = null, audioURL = '', speechRequest = null, attempt = 0, translateRun = 0, translationBusy = false;
   const announce = message => { $('Status').textContent = message; };
   function stopVoice() { root.EnglishSpeech.stop(OWNER); speechActive = false; $('Stop').disabled = true; }
