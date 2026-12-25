@@ -15,6 +15,18 @@
 
 <p align="center"><a href="https://sktt1bert.github.io/us-life-english-simulator/">Try the app</a> · <a href="https://github.com/SKTT1Bert/us-life-english-simulator">Source code</a> · <a href="metadata/data_dictionary.csv">Data dictionary</a> · <a href="metadata/Daily_English_Lab_README.pdf">PDF copy</a></p>
 
+## Current deployed interface (December 25, 2026)
+
+[Try Daily English Lab](https://sktt1bert.github.io/us-life-english-simulator/) for everyday scene-based vocabulary and practice. These desktop and responsive mobile screenshots show the deployed public build (commit `2c75de4`), captured in fresh browser contexts with no personal learning records. They do not depict unpublished local previews.
+
+<p align="center">
+  <img src="metadata/assets/app-preview-deployed-desktop-20261225.jpg" alt="Daily English Lab deployed Today dashboard on desktop, with a hotel scene and daily practice plan." width="70%">
+  &nbsp;
+  <img src="metadata/assets/app-preview-deployed-mobile-20261225.jpg" alt="The same deployed Today dashboard at mobile viewport width." width="25%">
+</p>
+
+The coursework metadata and historical 2026-10-01 preview below remain unchanged.
+
 Version 1.2 | 2026-10-01 | HUDK 4054 Individual Assignment #2
 
 > **Daily scene** — The homepage pairs a scene illustration with vocabulary, a phrase and a practice link. The 22 existing scenes rotate at local midnight. Your 5-, 10- or 20-minute plan uses your saved learning preferences and progress.
